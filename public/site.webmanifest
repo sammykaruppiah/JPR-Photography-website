@@ -1,0 +1,13 @@
+{
+  "name": "JPR Photography, Thanjavur",
+  "short_name": "JPR Photography",
+  "lang": "ta",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#060608",
+  "theme_color": "#060608",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

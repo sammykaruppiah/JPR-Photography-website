@@ -9,7 +9,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "audio": "node scripts/generate-audio.mjs",
-    "test:e2e": "node scripts/smoke-test.mjs"
+    "test:e2e": "node scripts/smoke-test.cjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",

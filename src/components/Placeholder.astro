@@ -20,7 +20,7 @@ const palettes = [
 const [c1, c2, glow] = palettes[Math.floor(rnd(palettes.length))];
 const gx = 20 + rnd(60), gy = 15 + rnd(50);
 const bokeh = Array.from({ length: 9 }, () => ({ x: rnd(100), y: rnd(100), r: 3 + rnd(11), o: 0.05 + rnd(0.16) }));
-const kx = 50 + (rnd(30) - 15), ky = 54 + (rnd(20) - 10), ks = 26 + rnd(18), k = [6, 8, 10, 12][Math.floor(rnd(4))];
+const kx = 50 + (rnd(12) - 6), ky = 50 + (rnd(10) - 5), ks = 15 + rnd(8), k = [6, 8, 10, 12][Math.floor(rnd(4))];
 let d = '';
 for (let i = 0; i <= 360; i += 1) {
   const th = (i * Math.PI) / 180, r = ks * (0.72 + 0.28 * Math.cos(k * th));

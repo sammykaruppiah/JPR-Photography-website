@@ -71,7 +71,7 @@ const shareText = tr(`${s.couple.ta} — திருமணக் கதை · J
   .sy-ch-head { display: grid; grid-template-columns: auto 1fr; gap: clamp(1rem, 3vw, 2.5rem); align-items: start; margin-bottom: 2.5rem; }
   .sy-num { font-family: var(--display-en); font-size: clamp(3rem, 9vw, 7rem); line-height: .9; opacity: .9; }
   .sy-grid { display: grid; gap: 1rem; grid-template-columns: repeat(2, 1fr); } .sy-grid > :first-child { grid-column: 1 / -1; }
-  @media (min-width: 860px) { .sy-grid-3 { grid-template-columns: 2fr 1fr 1fr; } .sy-grid-3 > :first-child { grid-column: auto; } .sy-grid-3 .frame { aspect-ratio: auto; height: 100%; min-height: 420px; }
+  @media (min-width: 860px) { .sy-grid-3 { grid-template-columns: 2fr 1fr 1fr; } .sy-grid-3 > :first-child { grid-column: auto; } .sy-grid-3 > :not(:first-child) .frame { aspect-ratio: 3 / 4.06; }
     .sy-grid-4 { grid-template-columns: repeat(3, 1fr); } }
   .sy-film { display: grid; gap: 3rem; } .sy-film > div:nth-child(2) { max-width: 1000px; margin-inline: auto; width: 100%; }
   .sy-next { display: grid; gap: .8rem; justify-items: center; text-align: center; } .sy-next .display { display: inline-flex; align-items: center; gap: 1rem; transition: color .3s, gap .5s var(--ease); } .sy-next:hover .display { color: var(--gold-hi); gap: 1.6rem; }
