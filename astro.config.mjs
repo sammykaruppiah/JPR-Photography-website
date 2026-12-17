@@ -17,5 +17,5 @@ export default defineConfig({
     }),
   ],
   build: { inlineStylesheets: 'auto' },
-  vite: { build: { chunkSizeWarningLimit: 700 } },
+  vite: { build: { chunkSizeWarningLimit: 700 }, define: { 'import.meta.env.PREVIEW_BUILD': JSON.stringify(process.env.PREVIEW_BUILD || '') } },
 });

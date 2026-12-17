@@ -157,6 +157,10 @@ async function pageLoad() {
 }
 
 document.addEventListener('astro:page-load', pageLoad);
+// Without the view-transition router (e.g. a static preview build) start on DOM ready instead.
+if (!document.querySelector('meta[name="astro-view-transitions-enabled"]')) {
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', pageLoad) : pageLoad();
+}
 document.addEventListener('astro:before-preparation', () => whoosh());
 document.addEventListener('astro:before-swap', () => {
   cleanups.forEach((c) => { try { c(); } catch {} });

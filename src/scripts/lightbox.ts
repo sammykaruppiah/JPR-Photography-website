@@ -30,7 +30,7 @@ function show(i: number) {
   }
   box.querySelector('.lb-cap')!.textContent = el.dataset.caption || '';
   box.querySelector('.lb-count')!.textContent = `${String(index + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}`;
-  if (el.dataset.shot) history.replaceState(null, '', `#photo=${el.dataset.shot}`);
+  if (el.dataset.shot) try { history.replaceState(null, '', `#photo=${el.dataset.shot}`); } catch {}
 }
 
 export function openLightbox(el: HTMLElement) {
@@ -55,7 +55,7 @@ function close() {
   setTimeout(() => { box.hidden = true; }, 350);
   document.documentElement.style.overflow = '';
   (window as any).__lenis?.start();
-  history.replaceState(null, '', location.pathname + location.search);
+  try { history.replaceState(null, '', location.pathname + location.search); } catch {}
   lastFocus?.focus();
 }
 

@@ -27,6 +27,7 @@ const ogImage = origin + asset(image);
 const has = (f: string) => fs.existsSync(new URL(`../../public/audio/${f}`, import.meta.url));
 const audio = { vo: has('voiceover-ta.mp3'), theme: has('theme.mp3'), shutter: has('shutter.mp3') };
 
+const preview = !!import.meta.env.PREVIEW_BUILD;
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': ['LocalBusiness', 'ProfessionalService'],
@@ -53,8 +54,9 @@ const jsonLd = {
 <html lang={lang} dir="ltr">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>{fullTitle}</title>
+    <meta name="viewport" content={preview ? 'width=device-width, initial-scale=1' : 'width=device-width, initial-scale=1, viewport-fit=cover'} />
+    <title>{preview ? 'JPR Photography website preview' : fullTitle}</title>
+    {preview && <meta name="claude:search" content="Preview of a bilingual Tamil and English photography and videography business website with a dark, gold cinematic look. Visitors browse a portfolio, films, wedding stories, services and a drone page, and build an enquiry that becomes a WhatsApp message. Photo slots are placeholders." />}
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={canonical} />
@@ -102,7 +104,7 @@ const jsonLd = {
         document.addEventListener('astro:after-swap', setup);
       })();
     </script>
-    <ClientRouter />
+    {!preview && <ClientRouter />}
   </head>
   <body data-lang={lang} data-base={asset('/')} data-vo={audio.vo ? '1' : undefined} data-theme={audio.theme ? '1' : undefined} data-shutter={audio.shutter ? '1' : undefined}>
     <a class="skip" href="#main">{tr('உள்ளடக்கத்துக்குச் செல்ல', 'Skip to content')}</a>

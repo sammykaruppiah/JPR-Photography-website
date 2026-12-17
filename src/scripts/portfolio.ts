@@ -13,7 +13,7 @@ export default function init(root: HTMLElement) {
     if (animate) gsap.fromTo(shown, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.8, ease: 'expo.out', stagger: 0.04, clearProps: 'transform,opacity' });
     const u = new URL(location.href);
     cat === 'all' ? u.searchParams.delete('cat') : u.searchParams.set('cat', cat);
-    history.replaceState(null, '', u.pathname + u.search + u.hash);
+    try { history.replaceState(null, '', u.pathname + u.search + u.hash); } catch {}
   };
   chips.forEach((c) => c.addEventListener('click', () => apply(c.dataset.filter!)));
   const initial = new URL(location.href).searchParams.get('cat');
