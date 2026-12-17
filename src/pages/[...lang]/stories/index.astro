@@ -1,0 +1,46 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import Icon from '../../../components/Icon.astro';
+import Media from '../../../components/Media.astro';
+import { stories } from '../../../data/content';
+import { langPaths, getLang, url } from '../../../lib/i18n';
+export const getStaticPaths = langPaths;
+const lang = getLang(Astro.params.lang);
+const tr = (ta: string, en: string) => (lang === 'ta' ? ta : en);
+---
+<Layout lang={lang}
+  title={tr('திருமணக் கதைகள்', 'Wedding Stories')}
+  description={tr('JPR Photography படம் பிடித்த திருமணங்களின் கதைகள் — நிச்சயதார்த்தம் முதல் வரவேற்பு வரை, அத்தியாயம் அத்தியாயமாக.', 'Stories of weddings photographed by JPR Photography — from engagement to reception, chapter by chapter.')}>
+  <section class="page-hero">
+    <div class="container stack">
+      <p class="eyebrow" data-reveal>{tr('திருமணக் கதைகள்', 'Wedding stories')}</p>
+      <h1 class="display h-1" data-reveal style="--d:.08s">{tr('இரு குடும்பங்கள், ', 'Two families, ')}<span class="gold-text">{tr('ஒரு கதை', 'one story')}</span></h1>
+      <p class="lead" data-reveal style="--d:.16s">{tr('ஒவ்வொரு திருமணத்துக்கும் தனிப் பக்கம் — படங்கள், திரைப்படம், அன்றைய நாளின் நினைவுகள். உறவினர்களுக்கு ஒரே இணைப்பில் பகிரலாம்.', 'Every wedding gets a page of its own — photographs, the film and memories of the day. Share it with relatives through a single link.')}</p>
+    </div>
+  </section>
+  <section class="section sl">
+    <div class="container sl-list">
+      {stories.map((s, i) => (
+        <a class="sl-item" href={url(lang, `/stories/${s.slug}/`)} data-reveal data-cursor>
+          <div class="sl-media"><Media photo={s.cover} alt={s.couple[lang]} seed={s.slug} lang={lang} ratio="wide" note={false} sizes="(max-width:900px) 92vw, 60vw" /></div>
+          <div class="stack">
+            <span class="small gold-num">{String(i + 1).padStart(2, '0')}</span>
+            {s.placeholder && <span class="badge">{tr('மாதிரி வடிவம்', 'Sample layout')}</span>}
+            <h2 class="display h-2">{s.couple[lang]}</h2>
+            <p class="muted small">{s.date[lang]} · {s.venue[lang]}</p>
+            <p class="muted">{s.intro[lang].slice(0, 130)}…</p>
+            <span class="link">{tr('கதையைப் பார்க்க', 'Open the story')}<Icon name="arrow" /></span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+</Layout>
+<style is:global>
+  .sl { padding-top: 1rem; }
+  .sl-list { display: grid; gap: clamp(3rem, 7vw, 6rem); }
+  .sl-item { display: grid; gap: clamp(1.2rem, 4vw, 4rem); align-items: center; } @media (min-width: 900px) { .sl-item { grid-template-columns: 1.4fr 1fr; } .sl-item:nth-child(even) .sl-media { order: 2; } }
+  .sl-item .stack { justify-items: start; }
+  .sl-media { overflow: hidden; border-radius: 14px; } .sl-media .frame > * { transition: transform 1.6s var(--ease); } .sl-item:hover .sl-media .frame > * { transform: scale(1.05); }
+  .gold-num { color: var(--gold); letter-spacing: .2em; }
+</style>

@@ -1,0 +1,68 @@
+---
+import Icon from './Icon.astro';
+import Kolam from './Kolam.astro';
+import { site, nav, waLink, mapsDirections } from '../data/site';
+import { type Lang, url, asset } from '../lib/i18n';
+interface Props { lang: Lang; bookCta?: boolean }
+const { lang, bookCta = true } = Astro.props;
+const tr = (ta: string, en: string) => (lang === 'ta' ? ta : en);
+const year = new Date().getFullYear();
+---
+{bookCta && (
+  <section class="cta section">
+    <Kolam class="kolam-bg kolam-spin cta-kolam" size={900} rings={4} petals={12} />
+    <div class="container cta-in">
+      <p class="eyebrow" data-reveal>{tr('உங்கள் நாள், எங்கள் கண்களில்', 'Your day, through our eyes')}</p>
+      <h2 class="display h-1" data-reveal style="--d:.08s">{tr('உங்கள் ', 'Tell us ')}<span class="gold-text">{tr('தேதியைச்', 'your date')}</span>{tr(' சொல்லுங்கள்.', '.')}</h2>
+      <p class="lead" data-reveal style="--d:.16s">{tr('விழா, தேதி, மண்டபம், தேவையான சேவைகள் — இரண்டு நிமிடத்தில் தேர்ந்தெடுங்கள். உங்களுக்கான விலைப்பட்டியல் வாட்ஸ்அப்பில் வரும்.', 'Event, date, venue and the services you need — choose them in two minutes. Your personal quotation arrives on WhatsApp.')}</p>
+      <div class="row" data-reveal style="--d:.24s">
+        <a class="btn btn--gold" href={url(lang, '/book/')}>{tr('பேக்கேஜ் அமைக்க', 'Build your package')}<Icon name="arrow" /></a>
+        <a class="btn btn--wa" href={waLink(tr('வணக்கம் JPR Photography! எங்கள் விழாவுக்கு உங்கள் சேவை பற்றிப் பேச விரும்புகிறேன்.', 'Hello JPR Photography! I would like to talk about covering our event.'))} target="_blank" rel="noopener"><Icon name="whatsapp" />{tr('வாட்ஸ்அப்பில் பேச', 'Chat on WhatsApp')}</a>
+        <a class="btn" href={site.phoneHref}><Icon name="phone" />{site.phoneDisplay}</a>
+      </div>
+    </div>
+  </section>
+)}
+<footer class="ftr">
+  <div class="container ftr-grid">
+    <div class="stack">
+      <a class="ftr-brand" href={url(lang, '/')}><img src={asset('/brand/jpr-logo.svg')} alt="" width="64" height="64" loading="lazy" /><span class="display">{tr(site.nameTa, site.name)}</span></a>
+      <p class="muted small">{site.tagline[lang]}</p>
+      <p class="small"><Icon name="map" size={16} class="inl" /> {site.address[lang] ? `${site.address[lang]}, ` : ''}{site.city[lang]}, {site.region[lang]}</p>
+      {site.hours[lang] && <p class="small muted">{site.hours[lang]}</p>}
+    </div>
+    <nav class="ftr-links" aria-label={tr('அடிக்குறிப்பு இணைப்புகள்', 'Footer links')}>
+      {nav.map((n) => <a href={url(lang, n.href)}>{n.label[lang]}</a>)}
+      <a href={url(lang, '/book/')}>{tr('பேக்கேஜ் அமைக்க', 'Build your package')}</a>
+      <a href={url(lang, '/contact/') + '#faq'}>{tr('கேள்விகள்', 'FAQ')}</a>
+    </nav>
+    <div class="stack">
+      <a class="link" href={site.phoneHref}><Icon name="phone" />{site.phoneDisplay}</a>
+      <a class="link" href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener"><Icon name="whatsapp" />WhatsApp</a>
+      <a class="link" href={site.instagramUrl} target="_blank" rel="noopener"><Icon name="instagram" />@{site.instagramHandle}</a>
+      <a class="link" href={mapsDirections()} target="_blank" rel="noopener"><Icon name="map" />{tr('வழி காட்ட', 'Get directions')}</a>
+      {site.email && <a class="link" href={`mailto:${site.email}`}>{site.email}</a>}
+    </div>
+  </div>
+  <div class="container ftr-base small muted">
+    <span>© {year} {site.name}, {site.city[lang]}. {tr('அனைத்துப் புகைப்படங்களும் JPR-இன் உரிமை.', 'All photographs are the property of JPR.')}</span>
+    <button class="link" data-lite-toggle data-on={tr('முழு அனுபவத்துக்கு மாற', 'Switch to full experience')} data-off={tr('எளிய பதிப்புக்கு மாற (மெதுவான இணையம்)', 'Switch to lite version (slow network)')}></button>
+  </div>
+</footer>
+
+<style>
+  .cta { overflow: hidden; text-align: center; background: radial-gradient(70% 90% at 50% 100%, rgba(107, 22, 38, .5), transparent 70%); }
+  .cta-in { position: relative; display: grid; gap: 1.3rem; justify-items: center; }
+  .cta-in .row { justify-content: center; margin-top: .6rem; }
+  :global(.cta-kolam) { left: 50%; top: 50%; margin: -450px 0 0 -450px; }
+  .ftr { border-top: 1px solid var(--line); padding-block: 3.5rem 2rem; background: #040405; }
+  .ftr-grid { display: grid; gap: 2.5rem; grid-template-columns: 1fr; }
+  @media (min-width: 820px) { .ftr-grid { grid-template-columns: 1.3fr 1fr 1fr; } }
+  .ftr-brand { display: flex; align-items: center; gap: .9rem; font-size: 1.3rem; color: var(--gold-hi); }
+  .ftr-links { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem 1.5rem; align-content: start; font-size: .93rem; }
+  .ftr-links a { color: var(--ivory-dim); transition: color .3s; } .ftr-links a:hover { color: var(--gold-hi); }
+  .ftr .stack { justify-items: start; gap: .8rem; }
+  .ftr :global(.inl) { display: inline; vertical-align: -3px; color: var(--gold); }
+  .ftr-base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 3rem; padding-top: 1.4rem; border-top: 1px solid rgba(217, 183, 110, .1); }
+  .ftr-base .link { font-size: .82rem; }
+</style>

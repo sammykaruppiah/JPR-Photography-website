@@ -1,0 +1,37 @@
+---
+/** Film / reel card. Plays a file or YouTube link in place; with no source yet it points to Instagram. */
+import Media from './Media.astro';
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import type { Film } from '../data/content';
+import type { Lang } from '../lib/i18n';
+interface Props { film: Film; lang: Lang }
+const { film, lang } = Astro.props;
+const tr = (ta: string, en: string) => (lang === 'ta' ? ta : en);
+const isInsta = /instagram\.com/.test(film.src);
+const playable = !!film.src && !isInsta;
+const ratio = film.kind === 'reel' ? 'reel' : 'film';
+---
+<figure class:list={['player', `player--${film.kind}`]} data-src={playable ? film.src : undefined} data-kind={film.kind} data-title={film.title[lang]}>
+  <Media photo={film.poster} alt={film.title[lang]} seed={film.id} lang={lang} ratio={ratio} note={false} sizes={film.kind === 'reel' ? '(max-width:760px) 70vw, 320px' : '(max-width:760px) 92vw, 60vw'} />
+  {playable
+    ? <button type="button" class="player-play" aria-label={`${tr('இயக்கு', 'Play')}: ${film.title[lang]}`}><span><Icon name="play" size={26} /></span></button>
+    : <a class="player-play player-soon" href={isInsta ? film.src : site.instagramUrl} target="_blank" rel="noopener">
+        <span><Icon name="instagram" size={24} /></span>
+        <em>{isInsta ? tr('இன்ஸ்டாகிராமில் பார்க்க', 'Watch on Instagram') : tr('விரைவில் இங்கே — அதுவரை இன்ஸ்டாகிராமில் பாருங்கள்', 'Coming here soon — watch on Instagram meanwhile')}</em>
+      </a>}
+  <figcaption><span>{film.title[lang]}</span><span class="muted small">{film.kind === 'reel' ? '9:16' : '16:9'}</span></figcaption>
+</figure>
+<style is:global>
+  .player { position: relative; }
+  .player .frame { border-radius: 14px; }
+  .player--film .frame { box-shadow: 0 40px 120px -40px rgba(0, 0, 0, .9), 0 0 0 1px var(--line); }
+  .player .frame video, .player .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; background: #000; z-index: 2; }
+  .player-play { position: absolute; inset: 0 0 2.4rem 0; display: grid; place-content: center; justify-items: center; gap: .8rem; z-index: 3; text-align: center; padding: 1rem; }
+  .player-play span { width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--gold); color: var(--gold-hi); background: rgba(6, 6, 8, .45); backdrop-filter: blur(6px); transition: transform .5s var(--ease), background .3s, color .3s; }
+  .player-play:hover span { transform: scale(1.1); background: var(--gold); color: #1a1206; }
+  .player-play em { font-style: normal; font-size: .8rem; color: var(--ivory-dim); max-width: 22ch; line-height: 1.5; }
+  .player.is-playing .player-play { display: none; }
+  .player--reel.is-sound .player-play span { opacity: 0; }
+  .player figcaption { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem .2rem 0; font-size: .92rem; }
+</style>

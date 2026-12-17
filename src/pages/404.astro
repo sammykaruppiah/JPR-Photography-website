@@ -1,0 +1,17 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Kolam from '../components/Kolam.astro';
+import { url } from '../lib/i18n';
+---
+<Layout lang="ta" title="பக்கம் கிடைக்கவில்லை" description="இந்தப் பக்கம் கிடைக்கவில்லை." noindex bookCta={false}>
+  <section class="page-hero" style="min-height:86svh;display:grid;place-items:center;text-align:center">
+    <div class="container stack" style="justify-items:center">
+      <Kolam size={120} rings={2} class="kolam-spin" />
+      <p class="eyebrow">404</p>
+      <h1 class="display h-1"><span class="gold-text">இந்தச் சட்டம் காலியாக உள்ளது.</span></h1>
+      <p class="alt-lang">This frame is empty.</p>
+      <p class="lead">நீங்கள் தேடிய பக்கம் இங்கே இல்லை. · The page you were looking for is not here.</p>
+      <div class="row" style="justify-content:center"><a class="btn btn--gold" href={url('ta', '/')}>முகப்புக்குச் செல்ல</a><a class="btn" href={url('en', '/')}>Home (English)</a></div>
+    </div>
+  </section>
+</Layout>

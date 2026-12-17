@@ -1,0 +1,43 @@
+---
+/**
+ * "Frame awaiting photograph" — shown wherever a real JPR photo has not been added yet.
+ * Abstract light + kolam only; never imitates a real photograph.
+ */
+import type { Lang } from '../lib/i18n';
+interface Props { seed?: string; lang?: Lang; note?: boolean; label?: string }
+const { seed = 'x', lang = 'ta', note = true, label } = Astro.props;
+let h = 0;
+for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+const rnd = (n: number) => ((h = (h * 1664525 + 1013904223) >>> 0) / 4294967296) * n;
+const id = `ph${(h % 99999).toString(36)}${seed.replace(/[^a-z0-9]/gi, '')}`;
+const palettes = [
+  ['#3a0b15', '#120609', '#d9b76e'],
+  ['#1c1a12', '#08070a', '#f3dfae'],
+  ['#2a1508', '#0a0606', '#e0a85a'],
+  ['#161a26', '#07080c', '#d9b76e'],
+  ['#4a1020', '#0d0507', '#f0c987'],
+];
+const [c1, c2, glow] = palettes[Math.floor(rnd(palettes.length))];
+const gx = 20 + rnd(60), gy = 15 + rnd(50);
+const bokeh = Array.from({ length: 9 }, () => ({ x: rnd(100), y: rnd(100), r: 3 + rnd(11), o: 0.05 + rnd(0.16) }));
+const kx = 50 + (rnd(30) - 15), ky = 54 + (rnd(20) - 10), ks = 26 + rnd(18), k = [6, 8, 10, 12][Math.floor(rnd(4))];
+let d = '';
+for (let i = 0; i <= 360; i += 1) {
+  const th = (i * Math.PI) / 180, r = ks * (0.72 + 0.28 * Math.cos(k * th));
+  d += `${i ? 'L' : 'M'}${(kx + r * Math.cos(th)).toFixed(1)} ${(ky + r * Math.sin(th)).toFixed(1)}`;
+}
+const text = label ?? (lang === 'ta' ? 'JPR-இன் அசல் புகைப்படம் இங்கே இடம்பெறும்' : 'An original JPR photograph will appear here');
+---
+<svg class="ph" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" role="img" aria-label={text}>
+  <defs>
+    <radialGradient id={`${id}a`} cx={`${gx}%`} cy={`${gy}%`} r="95%"><stop offset="0" stop-color={c1} /><stop offset="1" stop-color={c2} /></radialGradient>
+    <radialGradient id={`${id}b`}><stop offset="0" stop-color={glow} stop-opacity="1" /><stop offset="1" stop-color={glow} stop-opacity="0" /></radialGradient>
+  </defs>
+  <rect width="100" height="100" fill={`url(#${id}a)`} />
+  <circle cx={gx} cy={gy} r="46" fill={`url(#${id}b)`} opacity=".2" />
+  {bokeh.map((b) => <circle cx={b.x.toFixed(1)} cy={b.y.toFixed(1)} r={b.r.toFixed(1)} fill={`url(#${id}b)`} opacity={b.o.toFixed(2)} />)}
+  <path d={d + 'Z'} fill="none" stroke={glow} stroke-width=".35" opacity=".5" />
+  <circle cx={kx} cy={ky} r={ks * 0.36} fill="none" stroke={glow} stroke-width=".25" opacity=".4" stroke-dasharray=".6 1.6" />
+  <circle cx={kx} cy={ky} r=".9" fill={glow} opacity=".8" />
+</svg>
+{note && <span class="ph-note">{text}</span>}

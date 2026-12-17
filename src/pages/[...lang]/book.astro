@@ -1,0 +1,20 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import EnquiryForm from '../../components/EnquiryForm.astro';
+import { langPaths, getLang } from '../../lib/i18n';
+export const getStaticPaths = langPaths;
+const lang = getLang(Astro.params.lang);
+const tr = (ta: string, en: string) => (lang === 'ta' ? ta : en);
+---
+<Layout lang={lang} bookCta={false}
+  title={tr('பேக்கேஜ் அமைக்க — தேதி விசாரணை & வாட்ஸ்அப் விலைப்பட்டியல்', 'Build Your Package — Date Enquiry & WhatsApp Quotation')}
+  description={tr('உங்கள் விழா, தேதி, மண்டபம், புகைப்படம்-வீடியோ இணைப்புகள், ட்ரோன், ஆல்பம் ஆகியவற்றைத் தேர்ந்தெடுத்து JPR Photography-க்கு வாட்ஸ்அப்பில் விலைப்பட்டியல் கேளுங்கள்.', 'Choose your event, dates, venue, photo and video combinations, drone and albums, and request a quotation from JPR Photography on WhatsApp.')}>
+  <section class="page-hero">
+    <div class="container stack">
+      <p class="eyebrow" data-reveal>{tr('பேக்கேஜ் அமைக்க', 'Build your package')}</p>
+      <h1 class="display h-1" data-reveal style="--d:.08s">{tr('இரண்டு நிமிடம் — ', 'Two minutes — ')}<span class="gold-text">{tr('உங்களுக்கான விலைப்பட்டியல்', 'a quotation made for you')}</span></h1>
+      <p class="lead" data-reveal style="--d:.16s">{tr('தேவையானவற்றைத் தொட்டுத் தேர்ந்தெடுங்கள். வலப்பக்கம் உங்கள் வாட்ஸ்அப் செய்தி தானாக உருவாகும் — தமிழிலோ ஆங்கிலத்திலோ.', 'Tap what you need. Your WhatsApp message writes itself alongside — in Tamil or in English.')}</p>
+    </div>
+  </section>
+  <section class="section" style="padding-top:1rem"><div class="container"><EnquiryForm lang={lang} kind="book" /></div></section>
+</Layout>

@@ -1,0 +1,51 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Icon from '../../components/Icon.astro';
+import Player from '../../components/Player.astro';
+import { films } from '../../data/content';
+import { site } from '../../data/site';
+import { langPaths, getLang, url } from '../../lib/i18n';
+export const getStaticPaths = langPaths;
+const lang = getLang(Astro.params.lang);
+const tr = (ta: string, en: string) => (lang === 'ta' ? ta : en);
+const cine = films.filter((f) => f.kind === 'film'), reels = films.filter((f) => f.kind === 'reel');
+---
+<Layout lang={lang}
+  title={tr('திரைப்படங்கள் & ரீல்ஸ் — சினிமாட்டிக் திருமண வீடியோ', 'Films & Reels — Cinematic Wedding Videography')}
+  description={tr('JPR Photography-இன் சினிமாட்டிக் திருமணப் படங்கள், ஷோரீல், இன்ஸ்டாகிராம் ரீல்ஸ் — தஞ்சாவூர்.', 'Cinematic wedding films, showreels and Instagram reels by JPR Photography, Thanjavur.')}>
+  <div data-mod="films">
+    <section class="page-hero">
+      <div class="container stack">
+        <p class="eyebrow" data-reveal>{tr('திரைப்படங்கள் & ரீல்ஸ்', 'Films & reels')}</p>
+        <h1 class="display h-1" data-reveal style="--d:.08s">{tr('உங்கள் திருமணம், ', 'Your wedding, ')}<span class="gold-text">{tr('வெள்ளித்திரையில்', 'on the silver screen')}</span></h1>
+        <p class="lead" data-reveal style="--d:.16s">{tr('நாதஸ்வரத்தின் முதல் ஓசை முதல் கடைசி வழியனுப்பு வரை — இசையோடு, உணர்வோடு.', 'From the first note of the nadaswaram to the last goodbye — with music and with feeling.')}</p>
+      </div>
+    </section>
+    <section class="section fl">
+      <div class="container fl-cine">
+        {cine.map((f, i) => <div data-reveal style={`--d:${i * 0.1}s`}><Player film={f} lang={lang} /></div>)}
+      </div>
+    </section>
+    <section class="section section--tint">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow" data-reveal>{tr('ரீல்ஸ்', 'Reels')}</p>
+          <h2 class="display h-1" data-reveal style="--d:.08s">{tr('முப்பது வினாடியில் ', 'Thirty seconds, ')}<span class="gold-text">{tr('ஒரு கொண்டாட்டம்', 'one celebration')}</span></h2>
+        </div>
+      </div>
+      <div class="reels" tabindex="0" role="group" aria-label={tr('ரீல்ஸ் — இடம் வலமாக உருட்டவும்', 'Reels — scroll sideways')}>
+        {reels.map((f) => <Player film={f} lang={lang} />)}
+        <a class="reel-more card" href={site.instagramUrl} target="_blank" rel="noopener"><Icon name="instagram" size={34} /><b class="display h-3">{tr('மேலும் ரீல்ஸ்', 'More reels')}</b><span class="muted small">@{site.instagramHandle}</span></a>
+      </div>
+      <div class="container"><p class="center-row"><a class="btn btn--gold" href={url(lang, '/book/') + '?add=film'}>{tr('உங்கள் படத்துக்கு விலை கேட்க', 'Ask about a film for your day')}<Icon name="arrow" /></a></p></div>
+    </section>
+  </div>
+</Layout>
+<style is:global>
+  .fl { padding-top: 1rem; }
+  .fl-cine { display: grid; gap: clamp(2rem, 5vw, 4rem); } @media (min-width: 1000px) { .fl-cine > :first-child { grid-column: 1 / -1; } .fl-cine { grid-template-columns: 1fr 1fr; } .fl-cine > :first-child:last-child, .fl-cine > :nth-child(2):last-child { grid-column: 1 / -1; } }
+  .reels { display: flex; gap: 1.2rem; overflow-x: auto; scroll-snap-type: x mandatory; padding: .5rem var(--pad) 1.5rem; scrollbar-width: thin; scrollbar-color: var(--gold-lo) transparent; }
+  .reels > * { flex: none; width: min(68vw, 300px); scroll-snap-align: center; }
+  .reel-more { display: grid; place-content: center; justify-items: center; gap: .8rem; text-align: center; aspect-ratio: 9 / 16; color: var(--gold-hi); align-self: start; }
+  .center-row { display: flex; justify-content: center; margin-top: clamp(2rem, 4vw, 3.5rem); }
+</style>

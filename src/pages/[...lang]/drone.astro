@@ -1,0 +1,150 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Icon from '../../components/Icon.astro';
+import Media from '../../components/Media.astro';
+import Player from '../../components/Player.astro';
+import DroneReveal from '../../components/DroneReveal.astro';
+import EnquiryForm from '../../components/EnquiryForm.astro';
+import { droneReels, groundSky } from '../../data/content';
+import { langPaths, getLang } from '../../lib/i18n';
+export const getStaticPaths = langPaths;
+const lang = getLang(Astro.params.lang);
+const tr = (ta: string, en: string) => (lang === 'ta' ? ta : en);
+const subjects = [
+  { id: 'venues', icon: 'lamp', t: tr('திருமண மண்டபங்கள்', 'Wedding venues'), d: tr('அலங்கரிக்கப்பட்ட மண்டபம், வாசல் கோலம், வந்து சேரும் உறவினர்கள் — ஒரே காட்சியில் முழு விழா.', 'The decorated hall, the kolam at the entrance, relatives arriving — the whole celebration in one shot.') },
+  { id: 'landscapes', icon: 'sun', t: tr('நிலக்காட்சிகள்', 'Landscapes'), d: tr('காவிரி டெல்டாவின் பச்சை வயல்கள், ஆற்றங்கரை, தென்னந்தோப்பு — ப்ரீ-வெட்டிங் படங்களுக்கு ஒரு பிரம்மாண்டப் பின்னணி.', 'The green paddy of the Cauvery delta, river banks and coconut groves — a grand canvas for pre-wedding films.') },
+  { id: 'commercial', icon: 'building', t: tr('வணிகக் கட்டடங்கள்', 'Commercial properties'), d: tr('கடைகள், தொழிற்சாலைகள், பள்ளிகள், ரியல் எஸ்டேட் மனைகள் — முழு வளாகத்தையும் தெளிவாகக் காட்ட.', 'Showrooms, factories, schools and real-estate layouts — the full property shown clearly.') },
+  { id: 'events', icon: 'trophy', t: tr('வெளிப்புற நிகழ்வுகள்', 'Outdoor events'), d: tr('ஊர்வலங்கள், விளையாட்டுப் போட்டிகள், திறப்பு விழாக்கள், பொது நிகழ்ச்சிகள் — கூட்டத்தின் பிரம்மாண்டம் மேலிருந்து.', 'Processions, tournaments, inaugurations and public functions — the scale of the crowd, from above.') },
+];
+const rules = [
+  { icon: 'wind', t: tr('வானிலை', 'Weather'), items: [
+    tr('மழை, இடி-மின்னல், பலத்த காற்றில் ட்ரோன் பறக்காது — பாதுகாப்பே முதன்மை.', 'Drones do not fly in rain, thunderstorms or strong wind — safety comes first.'),
+    tr('மோசமான வானிலை இருந்தால் நேரத்தை மாற்றி அமைப்பது பற்றி முன்கூட்டியே பேசிக்கொள்வோம்.', 'If the weather turns, we agree in advance how the flight will be rescheduled.'),
+    tr('சிறந்த ஒளி: சூரிய உதயத்துக்குப் பின்னும் அஸ்தமனத்துக்கு முன்னும் உள்ள பொன்னான நேரம்.', 'The best light is the golden hour after sunrise and before sunset.'),
+  ] },
+  { icon: 'map', t: tr('இடம்', 'Location'), items: [
+    tr('ட்ரோன் பறப்பது வெளிப்புறத்தில் மட்டுமே; புறப்படவும் இறங்கவும் திறந்த இடம் தேவை.', 'Drones fly outdoors only and need a clear, open spot for take-off and landing.'),
+    tr('மின்கம்பிகள், உயர்ந்த மரங்கள், கோபுரங்கள் அருகே பறக்கும் பாதை கட்டுப்படுத்தப்படும்.', 'Flight paths are restricted near power lines, tall trees and towers.'),
+    tr('கூட்டத்தின் நேர் மேலே தாழ்வாகப் பறப்பதைத் தவிர்க்கிறோம்.', 'We avoid flying low directly over crowds.'),
+  ] },
+  { icon: 'shield', t: tr('அனுமதி', 'Permissions'), items: [
+    tr('இந்தியாவில் வான்வெளி பச்சை, மஞ்சள், சிவப்பு மண்டலங்களாகப் பிரிக்கப்பட்டுள்ளது (Digital Sky வரைபடம்). மஞ்சள், சிவப்பு மண்டலங்களில் முன் அனுமதி அவசியம்.', 'Indian airspace is divided into green, yellow and red zones (the Digital Sky map). Yellow and red zones need prior permission.'),
+    tr('விமான நிலையம், விமானப்படைத் தளம், பாதுகாப்புப் பகுதிகள், அரசுக் கட்டடங்கள், பாதுகாக்கப்பட்ட பாரம்பரியச் சின்னங்கள் மற்றும் சில கோயில்கள் அருகே கட்டுப்பாடுகள் உண்டு. தஞ்சாவூரிலும் இத்தகைய பகுதிகள் உள்ளன.', 'Restrictions apply near airports, air force stations, defence areas, government buildings, protected heritage monuments and some temples. Thanjavur has such areas too.'),
+    tr('மண்டபம் / இடத்தின் உரிமையாளர் அனுமதியை நீங்கள் பெற்றுத் தர வேண்டும். தேவைப்பட்டால் காவல்துறை அனுமதி பற்றியும் வழிகாட்டுகிறோம்.', 'Permission from the venue or property owner should be arranged by you. Where local police permission is needed, we will guide you.'),
+    tr('உங்கள் இடத்தைச் சொன்னவுடன் அங்கு பறக்க முடியுமா என்று சரிபார்த்துச் சொல்கிறோம். அனுமதி இல்லாத இடத்தில் பறக்க மாட்டோம்.', 'Tell us your location and we will check whether a flight is possible there. We do not fly where it is not permitted.'),
+  ] },
+];
+---
+<Layout lang={lang} bookCta={false}
+  title={tr('வானிலிருந்து உங்கள் விழா — ட்ரோன் புகைப்படம் & வீடியோ', 'Your Celebration From Above — Drone Photography & Videography')}
+  description={tr('தஞ்சாவூரில் ட்ரோன் ஒளிப்பதிவு: திருமண மண்டபங்கள், நிலக்காட்சிகள், வணிகக் கட்டடங்கள், வெளிப்புற நிகழ்வுகள். வானிலை, இடம், அனுமதி விவரங்கள் மற்றும் ட்ரோன் விசாரணை.', 'Drone cinematography in Thanjavur: wedding venues, landscapes, commercial properties and outdoor events. Weather, location and permission guidance, and a dedicated drone enquiry.')}>
+
+  <DroneReveal lang={lang} drive="auto">
+    <p class="eyebrow">{tr('ட்ரோன் ஒளிப்பதிவு', 'Aerial cinematography')}</p>
+    <h1 class="display h-hero"><span class="gold-text">{tr('வானிலிருந்து', 'Your celebration')}</span><br />{tr('உங்கள் விழா', 'from above')}</h1>
+    <p class="alt-lang">{tr('Your Celebration From Above', 'வானிலிருந்து உங்கள் விழா')}</p>
+    <p class="lead">{tr('தரையில் நின்று பார்த்தால் ஒரு மண்டபம். மேலிருந்து பார்த்தால் — ஒரு ஊரே கொண்டாடும் திருவிழா.', 'From the ground, it is a wedding hall. From above — it is a whole town celebrating.')}</p>
+    <div class="row"><a class="btn btn--gold" href="#drone-enquiry">{tr('ட்ரோன் விசாரணை', 'Drone enquiry')}<Icon name="arrow" /></a><a class="btn btn--ghost" href="#rules">{tr('விதிமுறைகள் & அனுமதி', 'Rules & permissions')}</a></div>
+  </DroneReveal>
+
+  <section class="section" data-mod="films">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow" data-reveal>{tr('வான்வழி ஷோரீல்கள்', 'Aerial showreels')}</p>
+        <h2 class="display h-1" data-reveal style="--d:.08s">{tr('பறவையின் ', 'Through the eyes ')}<span class="gold-text">{tr('கண்களால்', 'of a bird')}</span></h2>
+      </div>
+      <div class="dn-reels">{droneReels.map((f, i) => <div data-reveal style={`--d:${i * 0.1}s`}><Player film={f} lang={lang} /></div>)}</div>
+    </div>
+  </section>
+
+  <section class="section section--tint">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow" data-reveal>{tr('தரை ↔ வானம்', 'Ground ↔ sky')}</p>
+        <h2 class="display h-1" data-reveal style="--d:.08s">{tr('ஒரே இடம், ', 'One place, ')}<span class="gold-text">{tr('இரண்டு பார்வைகள்', 'two points of view')}</span></h2>
+        <p class="lead" data-reveal style="--d:.16s">{tr('நடுவில் உள்ள கோட்டை இழுத்துப் பாருங்கள்.', 'Drag the line in the middle to compare.')}</p>
+      </div>
+      <div class="cmp-grid">
+        {groundSky.map((g) => (
+          <figure data-reveal>
+            <div class="cmp" data-mod="compare">
+              <div class="cmp-layer"><Media photo={g.ground} alt={`${g.title[lang]} — ${tr('தரையிலிருந்து', 'from the ground')}`} seed={g.id + 'g'} lang={lang} ratio="wide" note={false} /><span class="cmp-tag">{tr('தரையிலிருந்து', 'From the ground')}</span></div>
+              <div class="cmp-layer cmp-sky"><Media photo={g.sky} alt={`${g.title[lang]} — ${tr('வானிலிருந்து', 'from the sky')}`} seed={g.id + 'sky2'} lang={lang} ratio="wide" note={false} /><span class="cmp-tag cmp-tag-r">{tr('வானிலிருந்து', 'From the sky')}</span></div>
+              <i class="cmp-line" aria-hidden="true"><b><Icon name="drone" size={20} /></b></i>
+              <input type="range" min="0" max="100" value="50" aria-label={`${g.title[lang]}: ${tr('தரை மற்றும் வான் பார்வையை ஒப்பிட', 'compare ground and sky views')}`} />
+            </div>
+            <figcaption class="cap muted small">{g.title[lang]}{(!g.ground || !g.sky) && <> · {tr('JPR-இன் அசல் படங்கள் விரைவில்', 'original JPR photographs coming soon')}</>}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow" data-reveal>{tr('எதைப் படம் பிடிக்கிறோம்?', 'What we film')}</p>
+        <h2 class="display h-1" data-reveal style="--d:.08s">{tr('மேலிருந்து பார்க்க ', 'Worth seeing ')}<span class="gold-text">{tr('வேண்டியவை', 'from above')}</span></h2>
+      </div>
+      <div class="dn-sub">
+        {subjects.map((s, i) => (
+          <article class="dn-card" id={s.id} data-reveal style={`--d:${(i % 2) * 0.1}s`}>
+            <Media photo="" alt={s.t} seed={'drone-' + s.id} lang={lang} ratio="wide" note={false} />
+            <div class="stack"><h3 class="display h-3"><Icon name={s.icon} />{s.t}</h3><p class="muted">{s.d}</p></div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint" id="rules">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow" data-reveal>{tr('பறக்கும் முன் தெரிந்துகொள்ளுங்கள்', 'Before we fly')}</p>
+        <h2 class="display h-1" data-reveal style="--d:.08s">{tr('வானிலை, இடம், ', 'Weather, location, ')}<span class="gold-text">{tr('அனுமதி', 'permission')}</span></h2>
+        <p class="lead" data-reveal style="--d:.16s">{tr('ட்ரோன் ஒரு பறக்கும் கேமரா மட்டுமல்ல — அது சட்ட விதிகளுக்கு உட்பட்ட ஒரு வான்கலம். அதனால் ஒவ்வொரு படப்பிடிப்புக்கும் முன் இவற்றைச் சரிபார்க்கிறோம்.', 'A drone is not just a flying camera — it is an aircraft governed by law. So before every shoot, we check the following.')}</p>
+      </div>
+      <div class="rl">
+        {rules.map((r, i) => (
+          <div class="card" data-reveal style={`--d:${i * 0.1}s`}>
+            <h3 class="display h-3"><span class="sv-ic"><Icon name={r.icon} size={24} /></span>{r.t}</h3>
+            <ul>{r.items.map((x) => <li><Icon name="check" size={18} /><span>{x}</span></li>)}</ul>
+          </div>
+        ))}
+      </div>
+      <p class="muted small rl-note" data-reveal>{tr('விதிமுறைகள் அவ்வப்போது மாறலாம். இறுதி முடிவு எப்போதும் அன்றைய நிலவரத்தையும் அதிகாரப்பூர்வ அனுமதிகளையும் பொறுத்தது.', 'Regulations change from time to time. The final decision always depends on conditions on the day and on official permissions.')}</p>
+    </div>
+  </section>
+
+  <section class="section" id="drone-enquiry">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow" data-reveal>{tr('ட்ரோன் விசாரணை', 'Drone enquiry')}</p>
+        <h2 class="display h-1" data-reveal style="--d:.08s">{tr('உங்கள் இடத்தை ', 'Tell us ')}<span class="gold-text">{tr('சொல்லுங்கள்', 'where')}</span></h2>
+        <p class="lead" data-reveal style="--d:.16s">{tr('அங்கே பறக்க முடியுமா, என்னென்ன அனுமதி தேவை, எவ்வளவு ஆகும் — வாட்ஸ்அப்பில் பதில் சொல்கிறோம்.', 'Whether we can fly there, what permissions are needed and what it will cost — we reply on WhatsApp.')}</p>
+      </div>
+      <EnquiryForm lang={lang} kind="drone" />
+    </div>
+  </section>
+</Layout>
+<style is:global>
+  .dr--auto .dr-sticky { height: 100svh; }
+  .dr--auto .dr-copy { align-items: end; } .dr-slot { max-width: 52rem; }
+  .dn-reels { display: grid; gap: 1.5rem; } @media (min-width: 900px) { .dn-reels { grid-template-columns: repeat(3, 1fr); } }
+  .cmp-grid { display: grid; gap: 2rem; } @media (min-width: 900px) { .cmp-grid { grid-template-columns: 1fr 1fr; } }
+  .cmp { position: relative; --pos: 50%; border-radius: 14px; overflow: hidden; user-select: none; }
+  .cmp-layer .frame { border-radius: 0; } .cmp-sky { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--pos)); } .cmp-sky .frame { height: 100%; }
+  .cmp-tag { position: absolute; top: .8rem; left: .8rem; font-size: .74rem; background: rgba(0, 0, 0, .6); padding: .25rem .7rem; border-radius: 999px; backdrop-filter: blur(6px); }
+  .cmp-tag-r { left: auto; right: .8rem; color: var(--gold-hi); }
+  .cmp-line { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: var(--gold); pointer-events: none; }
+  .cmp-line b { position: absolute; top: 50%; left: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; background: var(--gold); color: #1a1206; display: grid; place-items: center; box-shadow: 0 6px 24px rgba(0, 0, 0, .6); }
+  .cmp input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }
+  .cmp:focus-within .cmp-line b { outline: 2px solid var(--ivory); outline-offset: 3px; }
+  .dn-sub { display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); } @media (min-width: 800px) { .dn-sub { grid-template-columns: 1fr 1fr; } }
+  .dn-card { display: grid; gap: 1.1rem; scroll-margin-top: calc(var(--header-h) + 1rem); } .dn-card h3 { display: flex; gap: .7rem; align-items: center; } .dn-card h3 svg { color: var(--gold); flex: none; }
+  .rl { display: grid; gap: 1.2rem; } @media (min-width: 980px) { .rl { grid-template-columns: 1fr 1fr 1.35fr; } }
+  .rl h3 { display: flex; align-items: center; gap: .9rem; margin-bottom: 1.1rem; }
+  .rl ul { display: grid; gap: .9rem; } .rl li { display: grid; grid-template-columns: auto 1fr; gap: .7rem; color: var(--ivory-dim); font-size: .95rem; } .rl li svg { color: var(--gold); margin-top: .35rem; }
+  .rl-note { margin-top: 1.5rem; }
+  #rules, #drone-enquiry { scroll-margin-top: var(--header-h); }
+</style>

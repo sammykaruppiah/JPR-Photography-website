@@ -1,0 +1,77 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Icon from '../../components/Icon.astro';
+import Kolam from '../../components/Kolam.astro';
+import { activeServices, serviceGroups, type Service } from '../../data/services';
+import { langPaths, getLang, url } from '../../lib/i18n';
+export const getStaticPaths = langPaths;
+const lang = getLang(Astro.params.lang);
+const tr = (ta: string, en: string) => (lang === 'ta' ? ta : en);
+const sv = activeServices();
+const groups = (Object.keys(serviceGroups) as Service['group'][]).map((g) => ({ g, items: sv.filter((s) => s.group === g) })).filter((x) => x.items.length);
+const ld = { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: sv.map((s, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'Service', name: s.title[lang], description: s.blurb[lang], areaServed: 'Thanjavur, Tamil Nadu', provider: { '@type': 'LocalBusiness', name: 'JPR Photography' } } })) };
+const steps = [
+  { t: tr('சொல்லுங்கள்', 'Tell us'), d: tr('விழா, தேதி, மண்டபம், தேவைகள் — “பேக்கேஜ் அமைக்க” பக்கத்தில் தேர்ந்தெடுத்து வாட்ஸ்அப்பில் அனுப்புங்கள்.', 'Choose your event, date, venue and needs on the “Build your package” page and send them on WhatsApp.') },
+  { t: tr('விலைப்பட்டியல்', 'Quotation'), d: tr('உங்கள் தேவைக்கேற்ற தெளிவான விலைப்பட்டியலை அனுப்புகிறோம். மறைமுகக் கட்டணம் இல்லை.', 'We send a clear quotation built around your needs. No hidden charges.') },
+  { t: tr('உங்கள் நாள்', 'Your day'), d: tr('குழு நேரத்துக்கு முன்பே வந்து சேரும். நீங்கள் விழாவை அனுபவியுங்கள்; நொடிகளை நாங்கள் பார்த்துக்கொள்கிறோம்.', 'The crew arrives early. You enjoy the celebration; we take care of the moments.') },
+  { t: tr('நினைவுகள் கையில்', 'Memories in hand'), d: tr('தேர்ந்தெடுத்த படங்கள், திரைப்படம், ஆல்பம் — ஒப்புக்கொண்ட காலத்துக்குள் உங்களிடம்.', 'Edited photographs, your film and album — delivered within the agreed time.') },
+];
+---
+<Layout lang={lang}
+  title={tr('சேவைகள் — திருமணம், குடும்ப விழா, ட்ரோன், ஆல்பம்', 'Services — Weddings, Family Functions, Drone, Albums')}
+  description={tr('JPR Photography சேவைகள்: பாரம்பரிய & கேண்டிட் திருமணப் புகைப்படம், சினிமாட்டிக் படம், ப்ரீ-வெட்டிங், நிச்சயதார்த்தம், வளைகாப்பு, காதணி விழா, பிறந்தநாள், கார்ப்பரேட், ரீல்ஸ், ஆல்பம், ட்ரோன் — தஞ்சாவூர்.', 'JPR Photography services in Thanjavur: traditional and candid wedding photography, cinematic films, pre-wedding, engagement, valaikappu, kaathani vizha, birthdays, corporate, reels, albums and drone.')}>
+  <section class="page-hero">
+    <div class="container stack">
+      <p class="eyebrow" data-reveal>{tr('சேவைகள்', 'Services')}</p>
+      <h1 class="display h-1" data-reveal style="--d:.08s">{tr('உங்கள் வீட்டின் ', 'Every celebration ')}<span class="gold-text">{tr('ஒவ்வொரு விழாவுக்கும்', 'of your home')}</span></h1>
+      <p class="lead" data-reveal style="--d:.16s">{tr('தேவையானதை மட்டும் தேர்ந்தெடுங்கள். புகைப்படம், வீடியோ, ட்ரோன், ஆல்பம் — எப்படி வேண்டுமானாலும் இணைக்கலாம்.', 'Choose only what you need. Photography, video, drone and albums can be combined in any way.')}</p>
+    </div>
+  </section>
+
+  {groups.map(({ g, items }) => (
+    <section class="section svg-sec">
+      <div class="container">
+        <h2 class="display h-2 svg-title" data-reveal><Kolam size={34} rings={1} dots={false} /><span>{serviceGroups[g][lang]}</span></h2>
+        <div class="svl">
+          {items.map((s, i) => (
+            <article class="svl-item" id={s.id} data-reveal style={`--d:${(i % 2) * 0.08}s`}>
+              <span class="svl-ic"><Icon name={s.icon} size={30} /></span>
+              <div class="stack">
+                <h3 class="display h-3">{s.title[lang]}</h3>
+                <p class="muted">{s.blurb[lang]}</p>
+                <p class="row">
+                  {s.id === 'drone'
+                    ? <a class="link" href={url(lang, '/drone/')}>{tr('ட்ரோன் பக்கம்', 'The drone experience')}<Icon name="arrow" /></a>
+                    : <a class="link" href={url(lang, '/book/')}>{tr('இதற்கு விலை கேட்க', 'Ask for a quotation')}<Icon name="arrow" /></a>}
+                </p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <section class="section section--tint">
+    <div class="container">
+      <div class="section-head center">
+        <p class="eyebrow" data-reveal>{tr('எப்படி நடக்கும்?', 'How it works')}</p>
+        <h2 class="display h-1" data-reveal style="--d:.08s">{tr('நான்கு எளிய ', 'Four simple ')}<span class="gold-text">{tr('படிகள்', 'steps')}</span></h2>
+      </div>
+      <ol class="how">
+        {steps.map((s, i) => <li class="card" data-reveal style={`--d:${i * 0.08}s`}><b class="gold-text display">{String(i + 1).padStart(2, '0')}</b><h3 class="display h-3">{s.t}</h3><p class="muted small">{s.d}</p></li>)}
+      </ol>
+    </div>
+  </section>
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</Layout>
+<style is:global>
+  .svg-sec { padding-block: clamp(2rem, 5vw, 4rem); }
+  .svg-title { display: flex; align-items: center; gap: .9rem; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); } .svg-title svg { color: var(--gold); flex: none; }
+  .svl { display: grid; gap: 0 clamp(2rem, 5vw, 5rem); } @media (min-width: 860px) { .svl { grid-template-columns: 1fr 1fr; } }
+  .svl-item { display: grid; grid-template-columns: auto 1fr; gap: 1.3rem; padding: 1.8rem 0; border-bottom: 1px solid rgba(217, 183, 110, .1); scroll-margin-top: calc(var(--header-h) + 1rem); }
+  .svl-item:target { background: linear-gradient(90deg, rgba(217, 183, 110, .1), transparent); margin-inline: -1rem; padding-inline: 1rem; border-radius: 12px; }
+  .svl-ic { width: 64px; height: 64px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; color: var(--gold); }
+  .how { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); counter-reset: s; }
+  .how li { display: grid; gap: .6rem; align-content: start; } .how b { font-size: 2.6rem; line-height: 1.1; font-family: var(--display-en); }
+</style>

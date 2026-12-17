@@ -1,0 +1,246 @@
+---
+import fs from 'node:fs';
+import Layout from '../../layouts/Layout.astro';
+import Icon from '../../components/Icon.astro';
+import Kolam from '../../components/Kolam.astro';
+import Media from '../../components/Media.astro';
+import Shot from '../../components/Shot.astro';
+import LampScene from '../../components/LampScene.astro';
+import DroneReveal from '../../components/DroneReveal.astro';
+import Sections from '../../components/Sections.astro';
+import { site, waLink } from '../../data/site';
+import { portfolio, categories, thanjavur, stories } from '../../data/content';
+import { langPaths, getLang, url, asset } from '../../lib/i18n';
+export const getStaticPaths = langPaths;
+const lang = getLang(Astro.params.lang);
+const tr = (ta: string, en: string) => (lang === 'ta' ? ta : en);
+const other = lang === 'ta' ? 'en' : 'ta';
+const hasVo = fs.existsSync(new URL('../../../public/audio/voiceover-ta.mp3', import.meta.url));
+const strip = portfolio.slice(0, 10);
+const catLabel = (id: string) => categories.find((c) => c.id === id)?.label[lang] ?? '';
+---
+<Layout lang={lang}
+  title={tr('திருமணப் புகைப்படம் & சினிமாட்டிக் வீடியோ', 'Wedding Photography & Cinematic Films')}
+  description={tr('தஞ்சாவூரின் JPR Photography — பாரம்பரிய & கேண்டிட் திருமணப் புகைப்படம், சினிமாட்டிக் திருமணப் படங்கள், ட்ரோன், ப்ரீ-வெட்டிங், வளைகாப்பு, காதணி விழா. வாட்ஸ்அப்: +91 98942 30018.', 'JPR Photography, Thanjavur — traditional and candid wedding photography, cinematic wedding films, drone, pre-wedding, valaikappu and family functions across Tamil Nadu. WhatsApp +91 98942 30018.')}>
+
+  <!-- ═══ HERO ═══ -->
+  <section class="hero grain" data-mod="hero">
+    <div class="hero-media">
+      {site.hero.video && <video src={asset(site.hero.video)} autoplay muted loop playsinline preload="metadata"></video>}
+      {site.hero.photo && !site.hero.video && <Media photo={site.hero.photo} alt="" seed="hero" lang={lang} ratio="none" eager sizes="100vw" />}
+      <canvas class="hero-bokeh" aria-hidden="true"></canvas>
+      <Kolam class="hero-kolam kolam-spin" size={1100} rings={5} petals={16} />
+    </div>
+    <div class="hero-in container">
+      <p class="eyebrow" data-hero-in>{tr(site.nameTa, site.name)} · {site.city[lang]}</p>
+      <h1 class="display h-hero" data-hero-in><span class="gold-text">{site.headline[lang]}</span></h1>
+      <p class="alt-lang" lang={other} data-hero-in>{site.headline[other]}</p>
+      <div class="vo" data-hero-in aria-label={tr('குரல் வரிகள்', 'Voiceover lines')}>
+        {site.voiceover.map((l) => <p class="vo-line">{l[lang]}</p>)}
+      </div>
+      <div class="row" data-hero-in>
+        <a class="btn btn--gold" href={url(lang, '/book/')}>{tr('உங்கள் தேதியைப் பதிவு செய்ய', 'Check your date')}<Icon name="arrow" /></a>
+        <a class="btn btn--ghost" href={url(lang, '/portfolio/')}>{tr('படைப்புகளைப் பார்க்க', 'View the work')}</a>
+        {hasVo && <button class="btn btn--ghost vo-btn" data-vo-play={asset('/audio/voiceover-ta.mp3')} aria-pressed="false"><Icon name="play" /><span>{tr('குரலில் கேட்க', 'Hear it in Tamil')}</span></button>}
+      </div>
+    </div>
+    <a class="hero-scroll" href="#film" aria-label={tr('கீழே செல்ல', 'Scroll down')}><span></span></a>
+  </section>
+
+  <!-- ═══ MANIFESTO ═══ -->
+  <section class="section manifesto">
+    <div class="container">
+      <p class="display h-2 mf-text" data-reveal>
+        {tr('புகைப்படம் என்பது வெறும் படம் அல்ல. ', 'A photograph is more than a picture. ')}
+        <span class="gold-text">{tr('அது ஒரு வீட்டின் நினைவு.', 'It is the memory of a home.')}</span>
+        {tr(' இருபது வருடம் கழித்து உங்கள் பிள்ளைகள் புரட்டிப் பார்க்கும்போது, அன்றைய மல்லிகை வாசம் கூட நினைவுக்கு வர வேண்டும்.', ' Twenty years from now, when your children turn the pages, even the scent of that day’s jasmine should come back.')}
+      </p>
+      <div class="kolam-divider" data-reveal="fade"><Kolam size={54} rings={2} /></div>
+    </div>
+  </section>
+
+  <!-- ═══ A PHOTOGRAPH BECOMES A FILM ═══ -->
+  <section class="pf" id="film" data-mod="photofilm">
+    <div class="pf-pin">
+      <div class="pf-copy pf-a container">
+        <p class="eyebrow">{tr('புகைப்படம் → திரைப்படம்', 'Photograph → film')}</p>
+        <h2 class="display h-2">{tr('ஒரு நொடி, ஒரு சட்டத்தில் உறைகிறது…', 'A moment, frozen in a frame…')}</h2>
+      </div>
+      <div class="pf-print">
+        <div class="pf-scene grain">
+          {site.photoToFilm.photo ? <Media photo={site.photoToFilm.photo} alt="" seed="pf" lang={lang} ratio="none" sizes="100vw" /> : <LampScene />}
+          {site.photoToFilm.video && <video src={asset(site.photoToFilm.video)} muted loop playsinline preload="none"></video>}
+        </div>
+        <span class="pf-sign">JPR · {site.city[lang]}</span>
+        <i class="pf-bar pf-bar-t"></i><i class="pf-bar pf-bar-b"></i>
+        <div class="pf-hud" aria-hidden="true"><span><i class="rec"></i>REC</span><span data-tc>00:00:00:00</span><span>24 FPS · 4K</span></div>
+      </div>
+      <div class="pf-copy pf-b container">
+        <h2 class="display h-1">{tr('…பிறகு உயிர் பெற்று, ', '…then it breathes, and becomes ')}<span class="gold-text">{tr('உங்கள் திருமணப் படமாகிறது.', 'your wedding film.')}</span></h2>
+        <a class="btn btn--gold" href={url(lang, '/films/')}><Icon name="play" />{tr('திரைப்படங்களைப் பார்க்க', 'Watch the films')}</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ DRONE REVEAL ═══ -->
+  <DroneReveal lang={lang} drive="scroll" />
+
+  <!-- ═══ 3D FILMSTRIP ═══ -->
+  <section class="section fs" data-mod="filmstrip">
+    <div class="container fs-head">
+      <div class="stack">
+        <p class="eyebrow" data-reveal>{tr('படச்சுருள்', 'The filmstrip')}</p>
+        <h2 class="display h-1" data-reveal style="--d:.08s">{tr('ஒவ்வொரு சட்டமும் ', 'Every frame, ')}<span class="gold-text">{tr('ஒரு கதை', 'a story')}</span></h2>
+      </div>
+      <div class="row" data-reveal>
+        <button class="icon-btn fs-btn fs-prev" data-fs="prev" aria-label={tr('முந்தையது', 'Previous')}><Icon name="arrow" /></button>
+        <button class="icon-btn fs-btn" data-fs="next" aria-label={tr('அடுத்தது', 'Next')}><Icon name="arrow" /></button>
+        <a class="btn btn--ghost btn--sm" href={url(lang, '/portfolio/')}>{tr('முழுத் தொகுப்பு', 'Full portfolio')}</a>
+      </div>
+    </div>
+    <div class="fs-stage">
+      <div class="fs-track" tabindex="0" role="group" aria-label={tr('புகைப்படச் சுருள் — இடம் வலமாக உருட்டவும்', 'Filmstrip — scroll sideways')}>
+        {strip.map((s, i) => (
+          <div class="fs-item">
+            <span class="fs-no" aria-hidden="true">{String(i + 1).padStart(2, '0')}A</span>
+            <Shot id={s.id} photo={s.photo} caption={s.caption[lang]} group="strip" lang={lang} ratio="tall" showCap={false} sizes="(max-width:760px) 70vw, 340px" />
+            <span class="fs-cap">{s.caption[lang]} <i>· {catLabel(s.category)}</i></span>
+          </div>
+        ))}
+      </div>
+    </div>
+    <div class="container"><div class="fs-progress"><i></i></div></div>
+  </section>
+
+  <!-- ═══ SERVICES ═══ -->
+  <section class="section section--tint">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow" data-reveal>{tr('சேவைகள்', 'Services')}</p>
+        <h2 class="display h-1" data-reveal style="--d:.08s">{tr('பிறப்பு முதல் திருமணம் வரை — ', 'From the first cry to the wedding day — ')}<span class="gold-text">{tr('ஒவ்வொரு விழாவுக்கும்', 'for every celebration')}</span></h2>
+      </div>
+      <Sections lang={lang} show="services" limit={6} />
+      <p class="center-row" data-reveal><a class="btn" href={url(lang, '/services/')}>{tr('அனைத்து சேவைகளும்', 'See all services')}<Icon name="arrow" /></a></p>
+    </div>
+  </section>
+
+  <!-- ═══ STORIES TEASER ═══ -->
+  <section class="section">
+    <div class="container st">
+      <div class="st-media" data-reveal="mask"><div data-parallax="0.08"><Media photo={stories[0]?.cover} alt="" seed="story-teaser" lang={lang} ratio="wide" sizes="(max-width:900px) 92vw, 55vw" /></div></div>
+      <div class="stack">
+        <p class="eyebrow" data-reveal>{tr('திருமணக் கதைகள்', 'Wedding stories')}</p>
+        <h2 class="display h-1" data-reveal style="--d:.08s">{tr('ஒவ்வொரு திருமணமும் ', 'Every wedding is ')}<span class="gold-text">{tr('ஒரு தனிக் கதை', 'its own story')}</span></h2>
+        <p class="lead" data-reveal style="--d:.16s">{tr('நிச்சயதார்த்தம் முதல் வரவேற்பு வரை — ஒரு குடும்பத்தின் முழு நாளையும் அத்தியாயம் அத்தியாயமாகப் பாருங்கள்.', 'From the engagement to the reception — follow a family’s whole celebration, chapter by chapter.')}</p>
+        <p data-reveal style="--d:.24s"><a class="btn" href={url(lang, '/stories/')}>{tr('கதைகளைப் படிக்க', 'Read the stories')}<Icon name="arrow" /></a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ NAMMA THANJAI ═══ -->
+  <section class="section nt">
+    <Kolam class="kolam-bg kolam-spin nt-kolam" size={760} rings={4} petals={12} />
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow" data-reveal>{tr('எங்கள் ஊர், எங்கள் பெருமை', 'Our town, our pride')}</p>
+        <h2 class="display h-1" data-reveal style="--d:.08s"><span class="gold-text">{tr('நம்ம தஞ்சை', 'Namma Thanjai')}</span></h2>
+        <p class="lead" data-reveal style="--d:.16s">{tr('பெரிய கோயிலின் நிழலிலும் காவிரியின் கரையிலும் வளர்ந்த கண்கள் எங்களுடையவை. இந்த மண்ணின் மக்கள், கலை, நிலம் — JPR-இன் பார்வையில்.', 'Our eyes grew up in the shadow of the Big Temple and on the banks of the Cauvery. The people, art and land of this soil — as JPR sees them.')}</p>
+      </div>
+      <div class="nt-grid">
+        {thanjavur.slice(0, 3).map((p, i) => (
+          <a class="nt-card" href={url(lang, '/thanjavur/') + '#' + p.id} data-reveal style={`--d:${i * 0.1}s`} data-cursor>
+            <Media photo={p.photo} alt={p.title[lang]} seed={p.id} lang={lang} ratio="tall" note={false} />
+            <span class="nt-t"><b class="display h-3">{p.title[lang]}</b><Icon name="arrow" /></span>
+          </a>
+        ))}
+      </div>
+      <p class="center-row" data-reveal><a class="btn" href={url(lang, '/thanjavur/')}>{tr('நம்ம தஞ்சையைச் சுற்றிப் பார்க்க', 'Wander through Thanjavur')}<Icon name="arrow" /></a></p>
+    </div>
+  </section>
+
+  <Sections lang={lang} show="testimonials" />
+  <Sections lang={lang} show="instagram" />
+</Layout>
+
+<style is:global>
+  /* hero */
+  .hero { position: relative; min-height: 100vh; min-height: 100svh; display: grid; align-items: end; overflow: hidden; padding: calc(var(--header-h) + 2rem) 0 clamp(4.5rem, 11vh, 7rem); isolation: isolate; }
+  .hero-media { position: absolute; inset: 0; z-index: -1; background: radial-gradient(90% 70% at 72% 28%, #4a1220 0%, #1b0a10 38%, var(--ink) 75%); }
+  .hero-media video, .hero-media .frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; opacity: .7; }
+  .hero-media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 6, 8, .5), transparent 30%, transparent 50%, var(--ink) 98%); }
+  .hero-bokeh { position: absolute; inset: 0; width: 100%; height: 100%; filter: blur(6px); }
+  .hero-kolam { position: absolute; right: -330px; top: 50%; margin-top: -550px; color: var(--gold); opacity: .13; max-width: none; }
+  @media (max-width: 760px) { .hero-kolam { right: -620px; opacity: .16; } }
+  .hero-in { display: grid; gap: 1.1rem; justify-items: start; position: relative; }
+  .hero h1 { max-width: 14ch; } html[lang='ta'] .hero h1 { max-width: 11ch; }
+  .vo { display: grid; min-height: 3.6em; align-items: start; max-width: 36rem; margin-block: .3rem .5rem; }
+  .vo-line { grid-area: 1 / 1; font-family: var(--serif); font-size: clamp(1.02rem, 1.9vw, 1.3rem); color: var(--ivory); opacity: 0; transform: translateY(10px); filter: blur(6px); transition: opacity 1.2s, transform 1.4s var(--ease), filter 1.2s; border-left: 1px solid var(--gold); padding-left: 1rem; }
+  .vo-line.is-on { opacity: .92; transform: none; filter: none; }
+  html:not(.js) .vo-line:first-child { opacity: 1; transform: none; filter: none; }
+  .vo-btn[aria-pressed='true'] { border-color: var(--gold); color: var(--gold-hi); }
+  .hero-scroll { position: absolute; bottom: 1.4rem; left: 50%; width: 26px; height: 44px; margin-left: -13px; border: 1px solid var(--line); border-radius: 20px; display: grid; justify-items: center; padding-top: 8px; }
+  .hero-scroll span { width: 3px; height: 9px; border-radius: 3px; background: var(--gold); animation: scrolldot 2s var(--ease) infinite; }
+  @keyframes scrolldot { 0% { transform: translateY(0); opacity: 1; } 80%, 100% { transform: translateY(15px); opacity: 0; } }
+  @media (max-width: 760px) { .hero-scroll { display: none; } }
+
+  .mf-text { max-width: 24ch; max-width: min(100%, 21em); margin-inline: auto; text-align: center; line-height: 1.6; font-weight: 500; }
+  html[lang='en'] .mf-text { line-height: 1.25; }
+  .manifesto .kolam-divider { margin-top: 3rem; }
+  .center-row { display: flex; justify-content: center; margin-top: clamp(2rem, 4vw, 3.5rem); }
+
+  /* photo → film */
+  .pf { position: relative; background: var(--ink); }
+  .pf-pin { position: relative; height: 100vh; height: 100svh; overflow: hidden; display: grid; place-items: center; }
+  .pf-print { position: absolute; inset: 0; border: 0 solid var(--ivory); overflow: hidden; box-shadow: 0 40px 120px rgba(0, 0, 0, .8); background: var(--ivory); will-change: transform; }
+  .pf-scene { position: absolute; inset: 0; overflow: hidden; }
+  .pf-scene > .frame, .pf-scene video { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; object-fit: cover; }
+  .pf-scene video { opacity: 0; transition: opacity 1s; } .is-film .pf-scene video { opacity: 1; }
+  .pf-sign { position: absolute; left: 0; right: 0; bottom: -40px; text-align: center; color: #3a2c18; font-family: var(--display-en); font-style: italic; font-size: 1.5rem; }
+  .pf-bar { position: absolute; left: 0; right: 0; height: 11vh; background: #000; z-index: 4; transform: scaleY(0); }
+  .pf-bar-t { top: 0; transform-origin: top; } .pf-bar-b { bottom: 0; transform-origin: bottom; }
+  .pf-hud { position: absolute; z-index: 5; top: calc(11vh + 1rem); left: var(--pad); right: var(--pad); display: flex; justify-content: space-between; font-size: .7rem; letter-spacing: .16em; color: rgba(246, 238, 221, .8); font-variant-numeric: tabular-nums; opacity: 0; }
+  .pf-copy { position: absolute; z-index: 6; left: 0; right: 0; display: grid; gap: 1rem; justify-items: center; text-align: center; text-shadow: 0 2px 40px rgba(0, 0, 0, .9); }
+  .pf-a { top: calc(var(--header-h) + 1.5vh); } .pf-b { bottom: calc(11vh + 5vh); opacity: 0; }
+  .pf-b::before { content: ''; position: absolute; inset: -30% -10% -60%; background: radial-gradient(closest-side, rgba(0, 0, 0, .78), transparent); z-index: -1; }
+  .pf-copy h2 { max-width: 20ch; } html[lang='ta'] .pf-copy h2 { max-width: 17ch; }
+  /* lightweight alternative: a simple card that comes alive in view */
+  html.lite .pf-pin, html:not(.js) .pf-pin { height: auto; display: grid; gap: 1.5rem; padding: 4rem var(--pad); overflow: visible; }
+  html.lite .pf-print, html:not(.js) .pf-print { position: relative; inset: auto; width: 100%; max-width: 900px; aspect-ratio: 16 / 9; border-radius: 10px; }
+  html.lite .pf-copy, html:not(.js) .pf-copy { position: relative; top: auto; bottom: auto; opacity: 1; padding: 0; }
+  html.lite .pf-sign, html:not(.js) .pf-sign { display: none; }
+  html.lite .pf.is-film .pf-bar { transform: scaleY(.55); transition: transform .8s var(--ease); } html.lite .pf.is-film .pf-hud { opacity: 1; top: 1rem; }
+
+  /* filmstrip */
+  .fs { overflow: hidden; }
+  .fs-head { display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: space-between; align-items: end; margin-bottom: 2.5rem; }
+  .fs-btn { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); transition: all .3s; } .fs-btn:hover { background: var(--gold); color: #1a1206; }
+  .fs-prev svg { transform: scaleX(-1); }
+  .fs-stage { position: relative; }
+  .fs-track { display: flex; gap: 24px; overflow-x: auto; scroll-snap-type: x proximity; padding: 46px max(var(--pad), calc(50vw - 170px)); scrollbar-width: none; cursor: grab; transform-style: preserve-3d; position: relative;
+    background:
+      radial-gradient(circle, var(--ink) 0 5px, transparent 6px) 0 12px / 34px 20px repeat-x local,
+      radial-gradient(circle, var(--ink) 0 5px, transparent 6px) 0 calc(100% - 12px) / 34px 20px repeat-x local,
+      linear-gradient(#17130f, #17130f) 0 0 / 100% 100% local;
+    border-block: 1px solid #2a2218; }
+  .fs-track::-webkit-scrollbar { display: none; }
+  .fs-track.is-drag { cursor: grabbing; scroll-snap-type: none; } .fs-track.is-drag * { pointer-events: none; }
+  .fs-item { flex: none; width: min(70vw, 340px); scroll-snap-align: center; position: relative; transform-style: preserve-3d; will-change: transform; }
+  .fs-item .frame { border-radius: 6px; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .8); }
+  .fs-no { position: absolute; top: -30px; left: 2px; font-size: .62rem; letter-spacing: .2em; color: #b08a3c; }
+  .fs-cap { position: absolute; bottom: -31px; left: 2px; right: 2px; font-size: .7rem; color: #cdb98f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .fs-cap i { font-style: normal; opacity: .6; }
+  .fs-progress { height: 1px; background: var(--line); margin-top: 2.5rem; } .fs-progress i { display: block; height: 100%; background: var(--gold); transform-origin: left; transform: scaleX(.04); }
+
+  /* stories teaser */
+  .st { display: grid; gap: clamp(1.5rem, 5vw, 5rem); align-items: center; } @media (min-width: 900px) { .st { grid-template-columns: 1.25fr 1fr; } }
+  .st-media { overflow: hidden; border-radius: 14px; } .st-media > div { scale: 1.12; }
+
+  /* namma thanjai */
+  .nt { overflow: hidden; background: linear-gradient(180deg, var(--ink), var(--maroon-deep) 50%, var(--ink)); }
+  .nt-kolam { right: -260px; top: 3rem; }
+  .nt-grid { display: grid; gap: 1rem; grid-template-columns: repeat(3, 1fr); position: relative; }
+  .nt-card { position: relative; display: block; } .nt-card:nth-child(2) { margin-top: 3rem; }
+  .nt-card .frame > * { transition: transform 1.4s var(--ease); } .nt-card:hover .frame > * { transform: scale(1.05); }
+  .nt-t { position: absolute; inset: auto 0 0 0; padding: 3rem 1.1rem 1rem; display: flex; justify-content: space-between; align-items: end; gap: .5rem; background: linear-gradient(transparent, rgba(0, 0, 0, .85)); border-radius: 0 0 14px 14px; color: var(--ivory); }
+  .nt-t svg { color: var(--gold); flex: none; }
+  @media (max-width: 760px) { .nt-grid { grid-template-columns: 1fr 1fr; } .nt-card:nth-child(3) { display: none; } .nt-card:nth-child(2) { margin-top: 2rem; } .nt-t { padding-inline: .8rem; } }
+</style>

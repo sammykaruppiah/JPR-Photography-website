@@ -1,0 +1,132 @@
+---
+/** Small shared sections: testimonials, FAQ, Instagram, services grid. Pick with `show`. */
+import Icon from './Icon.astro';
+import Kolam from './Kolam.astro';
+import { site, waLink } from '../data/site';
+import { activeServices, serviceGroups } from '../data/services';
+import { testimonials, faqs, instagramPosts } from '../data/content';
+import { type Lang, url } from '../lib/i18n';
+interface Props { lang: Lang; show: 'testimonials' | 'faq' | 'instagram' | 'services'; limit?: number }
+const { lang, show, limit } = Astro.props;
+const tr = (ta: string, en: string) => (lang === 'ta' ? ta : en);
+const sv = activeServices();
+const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q[lang], acceptedAnswer: { '@type': 'Answer', text: f.a[lang] } })) };
+---
+{show === 'testimonials' && (
+  <section class="section section--tint" id="reviews">
+    <div class="container">
+      <div class="section-head center">
+        <p class="eyebrow" data-reveal>{tr('குடும்பங்களின் வார்த்தைகள்', 'In their words')}</p>
+        <h2 class="display h-1" data-reveal style="--d:.08s">{tr('எங்களை நம்பிய ', 'From the families ')}<span class="gold-text">{tr('குடும்பங்கள்', 'who trusted us')}</span></h2>
+      </div>
+      {testimonials.length ? (
+        <div class="tm-grid">
+          {testimonials.map((m, i) => (
+            <figure class="card tm" data-reveal style={`--d:${i * 0.08}s`}>
+              <span class="tm-q" aria-hidden="true">“</span>
+              <blockquote>{m.quote[lang]}</blockquote>
+              <figcaption><b>{m.name}</b><span class="muted small">{m.event[lang]} · {m.place[lang]}</span></figcaption>
+            </figure>
+          ))}
+        </div>
+      ) : (
+        <div class="card tm-empty" data-reveal>
+          <Kolam size={72} rings={2} />
+          <p class="display h-3">{tr('உண்மையான வாடிக்கையாளர்களின் வார்த்தைகள் மட்டுமே இங்கே இடம்பெறும்.', 'Only the real words of real customers will appear here.')}</p>
+          <p class="muted">{tr('JPR உங்கள் விழாவைப் படம் பிடித்ததா? உங்கள் அனுபவத்தை ஒரு வரியில் சொல்லுங்கள் — உங்கள் அனுமதியோடு இங்கே பகிர்வோம்.', 'Did JPR photograph your celebration? Tell us about it in a line — with your permission, we will share it here.')}</p>
+          <a class="btn btn--wa" target="_blank" rel="noopener" href={waLink(tr('வணக்கம் JPR Photography! எங்கள் விழாவில் உங்கள் சேவை பற்றிய என் கருத்து:\n', 'Hello JPR Photography! Here is my feedback about your work at our event:\n'))}><Icon name="whatsapp" />{tr('உங்கள் கருத்தைப் பகிர', 'Share your experience')}</a>
+        </div>
+      )}
+    </div>
+  </section>
+)}
+
+{show === 'faq' && (
+  <section class="section" id="faq">
+    <div class="container faq-wrap">
+      <div class="section-head">
+        <p class="eyebrow" data-reveal>{tr('அடிக்கடி கேட்கப்படும் கேள்விகள்', 'Frequently asked')}</p>
+        <h2 class="display h-1" data-reveal style="--d:.08s">{tr('உங்கள் ', 'Your ')}<span class="gold-text">{tr('கேள்விகள்', 'questions')}</span></h2>
+        <p class="lead" data-reveal style="--d:.16s">{tr('இங்கே பதில் இல்லையா? வாட்ஸ்அப்பில் கேளுங்கள்.', 'Not answered here? Ask us on WhatsApp.')}</p>
+      </div>
+      <div class="faq">
+        {faqs.map((f, i) => (
+          <details data-faq data-reveal style={`--d:${i * 0.04}s`}>
+            <summary><span>{f.q[lang]}</span><Icon name="chevron" /></summary>
+            <p class="muted">{f.a[lang]}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+    <script type="application/ld+json" set:html={JSON.stringify(faqLd)} />
+  </section>
+)}
+
+{show === 'instagram' && (
+  <section class="section" id="instagram" data-mod="instagram">
+    <div class="container">
+      <div class="ig-head">
+        <div class="stack">
+          <p class="eyebrow" data-reveal>Instagram</p>
+          <h2 class="display h-1" data-reveal style="--d:.08s">{tr('புதிய படங்கள், ', 'Fresh frames, ')}<span class="gold-text">{tr('தினமும்', 'every day')}</span></h2>
+          <p class="lead" data-reveal style="--d:.16s">{tr('சமீபத்திய திருமணங்கள், ரீல்ஸ், படப்பிடிப்புத் தளக் காட்சிகள் — எல்லாம் இன்ஸ்டாகிராமில்.', 'Recent weddings, reels and behind-the-scenes moments — all on Instagram.')}</p>
+        </div>
+        <a class="btn btn--gold" data-reveal href={site.instagramUrl} target="_blank" rel="noopener"><Icon name="instagram" />@{site.instagramHandle}</a>
+      </div>
+      {instagramPosts.length ? (
+        <div class="ig-grid">
+          {instagramPosts.map((p) => <blockquote class="instagram-media" data-instgrm-permalink={p} data-instgrm-version="14"><a href={p}>{p}</a></blockquote>)}
+        </div>
+      ) : (
+        <a class="ig-card card" href={site.instagramUrl} target="_blank" rel="noopener" data-reveal data-cursor>
+          <span class="ig-ring"><Icon name="instagram" size={44} /></span>
+          <span class="stack"><b class="display h-3">@{site.instagramHandle}</b><span class="muted">{tr('எங்கள் முழுப் படைப்புகளையும் இன்ஸ்டாகிராமில் பாருங்கள், பின்தொடருங்கள்.', 'See our full body of work and follow along on Instagram.')}</span></span>
+          <Icon name="arrow" />
+        </a>
+      )}
+    </div>
+  </section>
+)}
+
+{show === 'services' && (
+  <div class="sv-grid">
+    {(limit ? sv.slice(0, limit) : sv).map((s, i) => (
+      <a class="card sv" href={url(lang, '/services/') + '#' + s.id} data-reveal style={`--d:${(i % 3) * 0.07}s`}>
+        <span class="sv-ic"><Icon name={s.icon} size={26} /></span>
+        <h3 class="display h-3">{s.title[lang]}</h3>
+        <p class="muted small">{s.blurb[lang]}</p>
+        <span class="small sv-g">{serviceGroups[s.group][lang]}</span>
+      </a>
+    ))}
+  </div>
+)}
+
+<style is:global>
+  .tm-grid { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .tm { display: grid; gap: 1rem; } .tm-q { font-family: var(--display-en); font-size: 4rem; line-height: .6; color: var(--gold); }
+  .tm blockquote { margin: 0; font-family: var(--serif); font-size: 1.08rem; line-height: 1.8; } .tm figcaption { display: grid; }
+  .tm-empty { max-width: 44rem; margin-inline: auto; text-align: center; display: grid; gap: 1.1rem; justify-items: center; color: var(--ivory); border-style: dashed; }
+  .tm-empty svg { color: var(--gold); }
+  .faq-wrap { display: grid; gap: 2rem; } @media (min-width: 900px) { .faq-wrap { grid-template-columns: 1fr 1.4fr; } .faq-wrap .section-head { position: sticky; top: calc(var(--header-h) + 2rem); align-self: start; } }
+  .faq details { border-bottom: 1px solid var(--line); }
+  .faq summary { list-style: none; display: flex; justify-content: space-between; gap: 1rem; align-items: center; padding: 1.25rem 0; cursor: pointer; font-family: var(--serif); font-size: clamp(1.02rem, 1.6vw, 1.2rem); line-height: 1.6; transition: color .3s; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary:hover, .faq details[open] summary { color: var(--gold-hi); }
+  .faq summary svg { flex: none; color: var(--gold); transition: transform .5s var(--ease); } .faq details[open] summary svg { transform: rotate(180deg); }
+  .faq details p { padding: 0 2.5rem 1.4rem 0; }
+  .ig-head { display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: space-between; align-items: end; margin-bottom: 2.5rem; }
+  .ig-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .ig-card { display: flex; align-items: center; gap: 1.4rem; }
+  .ig-card > svg { margin-left: auto; color: var(--gold); flex: none; }
+  .ig-card .stack { min-width: 0; gap: .3rem; } .ig-card b { overflow-wrap: anywhere; }
+  @media (max-width: 560px) { .ig-card { gap: .9rem; } .ig-ring { width: 60px; height: 60px; } .ig-ring svg { width: 28px; height: 28px; } }
+  .ig-ring { width: 88px; height: 88px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--ivory); background: conic-gradient(from 200deg, #d9b76e, #6b1626, #f3dfae, #d9b76e); position: relative; isolation: isolate; }
+  .ig-ring::before { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--night); z-index: -1; }
+  .sv-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); }
+  .sv { display: grid; gap: .7rem; align-content: start; overflow: hidden; }
+  .sv::after { content: ''; position: absolute; inset: auto -30% -60% auto; width: 70%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(217, 183, 110, .16), transparent 70%); opacity: 0; transition: opacity .6s; }
+  .sv:hover::after { opacity: 1; }
+  .sv-ic { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; color: var(--gold); transition: background .4s, color .4s; }
+  .sv:hover .sv-ic { background: var(--gold); color: #1a1206; }
+  .sv-g { color: var(--gold); opacity: .8; margin-top: .3rem; }
+</style>

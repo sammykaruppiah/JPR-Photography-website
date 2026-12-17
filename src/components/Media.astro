@@ -1,0 +1,21 @@
+---
+/**
+ * Shows a real photo from src/assets/photos/ (compressed to AVIF/WebP, lazy-loaded)
+ * or, when none has been added yet, the placeholder frame.
+ */
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Placeholder from './Placeholder.astro';
+import type { Lang } from '../lib/i18n';
+interface Props { photo?: string; alt: string; seed: string; lang: Lang; ratio?: string; sizes?: string; eager?: boolean; note?: boolean; class?: string }
+const { photo = '', alt, seed, lang, ratio = 'tall', sizes = '(max-width: 760px) 92vw, 40vw', eager = false, note = true, class: cls = '' } = Astro.props;
+const all = import.meta.glob<{ default: ImageMetadata }>('/src/assets/photos/**/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG}');
+const key = photo ? `/src/assets/photos/${photo.replace(/^\//, '')}` : '';
+const img = key && all[key] ? (await all[key]()).default : null;
+if (photo && !img) console.warn(`[JPR] Photo not found: src/assets/photos/${photo}`);
+---
+<div class:list={['frame', `ratio-${ratio}`, cls]} data-has-photo={img ? '' : undefined}>
+  {img
+    ? <Picture src={img} alt={alt} formats={['avif', 'webp']} widths={[480, 800, 1200, 1800]} sizes={sizes} loading={eager ? 'eager' : 'lazy'} decoding="async" data-full />
+    : <Placeholder seed={seed} lang={lang} note={note} />}
+</div>

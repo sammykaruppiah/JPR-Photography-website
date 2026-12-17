@@ -1,0 +1,216 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import fs from 'node:fs';
+import '@fontsource-variable/noto-serif-tamil';
+import '@fontsource-variable/noto-sans-tamil';
+import '@fontsource-variable/cormorant-garamond';
+import '@fontsource-variable/cormorant-garamond/wght-italic.css';
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import Kolam from '../components/Kolam.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site, waLink } from '../data/site';
+import { type Lang, url, asset, barePath } from '../lib/i18n';
+
+interface Props { lang: Lang; title: string; description: string; noindex?: boolean; image?: string; bookCta?: boolean }
+const { lang, title, description, noindex = false, image = '/og-image.jpg', bookCta = true } = Astro.props;
+const tr = (ta: string, en: string) => (lang === 'ta' ? ta : en);
+
+const bare = barePath(Astro.url.pathname);
+const origin = Astro.site?.origin ?? '';
+const canonical = origin + url(lang, bare);
+const fullTitle = `${title} · ${tr(site.nameTa, site.name)}, ${site.city[lang]}`;
+const ogImage = origin + asset(image);
+
+// Optional audio made with `npm run audio` (ElevenLabs). The UI adapts to whatever exists.
+const has = (f: string) => fs.existsSync(new URL(`../../public/audio/${f}`, import.meta.url));
+const audio = { vo: has('voiceover-ta.mp3'), theme: has('theme.mp3'), shutter: has('shutter.mp3') };
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': ['LocalBusiness', 'ProfessionalService'],
+  '@id': origin + url('ta', '/') + '#business',
+  name: site.name,
+  alternateName: site.nameTa,
+  description: site.tagline[lang],
+  url: origin + url(lang, '/'),
+  telephone: '+' + site.whatsapp,
+  image: ogImage,
+  logo: origin + asset('/brand/jpr-logo.svg'),
+  address: {
+    '@type': 'PostalAddress',
+    ...(site.address.en ? { streetAddress: site.address.en } : {}),
+    addressLocality: 'Thanjavur', addressRegion: 'Tamil Nadu', addressCountry: 'IN',
+  },
+  areaServed: [{ '@type': 'City', name: 'Thanjavur' }, { '@type': 'State', name: 'Tamil Nadu' }],
+  knowsLanguage: ['ta', 'en'],
+  sameAs: [site.instagramUrl],
+  contactPoint: { '@type': 'ContactPoint', telephone: '+' + site.whatsapp, contactType: 'customer service', availableLanguage: ['Tamil', 'English'] },
+};
+---
+<!doctype html>
+<html lang={lang} dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="ta-IN" href={origin + url('ta', bare)} />
+    <link rel="alternate" hreflang="en-IN" href={origin + url('en', bare)} />
+    <link rel="alternate" hreflang="x-default" href={origin + url('ta', bare)} />
+    <meta name="theme-color" content="#060608" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="geo.region" content="IN-TN" />
+    <meta name="geo.placename" content="Thanjavur" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" type="image/svg+xml" href={asset('/favicon.svg')} />
+    <link rel="apple-touch-icon" href={asset('/apple-touch-icon.png')} />
+    <link rel="manifest" href={asset('/site.webmanifest')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content={lang === 'ta' ? 'ta_IN' : 'en_IN'} />
+    <meta property="og:locale:alternate" content={lang === 'ta' ? 'en_IN' : 'ta_IN'} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script is:inline>
+      (function () {
+        function setup() {
+          var d = document.documentElement, c = navigator.connection || {};
+          d.classList.add('js');
+          var forced = null;
+          try { forced = localStorage.getItem('jpr-lite'); } catch (e) {}
+          var slow = c.saveData || /(^|-)2g|3g/.test(c.effectiveType || '') || (navigator.deviceMemory && navigator.deviceMemory <= 2) ||
+            matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (forced === '1' || (forced !== '0' && slow)) d.classList.add('lite');
+          var seen = false;
+          try { seen = !!sessionStorage.getItem('jpr-intro'); } catch (e) { seen = true; }
+          if (!seen && !window.__jprIntroDone && !/bot|crawl|spider|lighthouse|headless/i.test(navigator.userAgent)) d.classList.add('intro');
+        }
+        setup();
+        document.addEventListener('astro:after-swap', setup);
+      })();
+    </script>
+    <ClientRouter />
+  </head>
+  <body data-lang={lang} data-base={asset('/')} data-vo={audio.vo ? '1' : undefined} data-theme={audio.theme ? '1' : undefined} data-shutter={audio.shutter ? '1' : undefined}>
+    <a class="skip" href="#main">{tr('உள்ளடக்கத்துக்குச் செல்ல', 'Skip to content')}</a>
+
+    <!-- Aperture intro: shown once per visit, only when JavaScript is running -->
+    <div id="intro" aria-hidden="true">
+      <div class="intro-bg"></div>
+      <canvas class="intro-canvas"></canvas>
+      <div class="intro-ui">
+        <img src={asset('/brand/jpr-logo.svg')} alt="" width="104" height="104" />
+        <p class="display gold-text intro-line">{site.headline[lang]}</p>
+        <p class="alt-lang">{site.headline[lang === 'ta' ? 'en' : 'ta']}</p>
+        <div class="row intro-actions">
+          <button class="btn btn--gold" data-intro="sound"><Icon name="sound" />{tr('இசையுடன் நுழைக', 'Enter with sound')}</button>
+          <button class="btn btn--ghost" data-intro="silent">{tr('அமைதியாக நுழைக', 'Enter silently')}</button>
+        </div>
+      </div>
+    </div>
+
+    <Header lang={lang} bare={bare} />
+    <main id="main" transition:animate="none">
+      <slot />
+    </main>
+    <Footer lang={lang} bookCta={bookCta} />
+
+    <!-- Mobile sticky booking bar -->
+    <nav class="sticky-bar" aria-label={tr('விரைவு தொடர்பு', 'Quick contact')}>
+      <a href={site.phoneHref}><Icon name="phone" size={20} /><span>{tr('அழைக்க', 'Call')}</span></a>
+      <a class="sticky-main" href={url(lang, '/book/')}><Icon name="calendar" size={20} /><span>{tr('தேதி பதிவு', 'Book a date')}</span></a>
+      <a class="sticky-wa" href={waLink(tr('வணக்கம் JPR Photography! உங்கள் சேவைகளைப் பற்றி அறிய விரும்புகிறேன்.', 'Hello JPR Photography! I would like to know more about your services.'))} target="_blank" rel="noopener"><Icon name="whatsapp" size={20} /><span>WhatsApp</span></a>
+    </nav>
+
+    <!-- Fullscreen gallery -->
+    <div id="lightbox" role="dialog" aria-modal="true" aria-label={tr('புகைப்படக் காட்சி', 'Photo viewer')} hidden>
+      <div class="lb-stage"></div>
+      <p class="lb-cap" aria-live="polite"></p>
+      <span class="lb-count"></span>
+      <div class="lb-tools">
+        <button data-lb="share" aria-label={tr('பகிர', 'Share')}><Icon name="share" /></button>
+        <button data-lb="full" aria-label={tr('முழுத்திரை', 'Fullscreen')}><Icon name="expand" /></button>
+        <button data-lb="close" aria-label={tr('மூடு', 'Close')}><Icon name="close" /></button>
+      </div>
+      <button class="lb-nav lb-prev" data-lb="prev" aria-label={tr('முந்தையது', 'Previous')}><Icon name="arrow" /></button>
+      <button class="lb-nav lb-next" data-lb="next" aria-label={tr('அடுத்தது', 'Next')}><Icon name="arrow" /></button>
+    </div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div class="kolam-cursor" aria-hidden="true"><Kolam size={34} rings={1} dots={false} /></div>
+
+    <script>
+      import '../scripts/app';
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  /* ── Intro ── */
+  #intro { display: none; }
+  html.intro #intro { display: grid; position: fixed; inset: 0; z-index: 120; place-items: center; }
+  html.intro body { overflow: hidden; }
+  .intro-bg { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, #17131a, #060608 70%); }
+  .intro-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .5s; }
+  .intro-canvas.is-ready { opacity: 1; }
+  .intro-ui { position: relative; display: grid; justify-items: center; gap: .7rem; text-align: center; padding: 1.5rem; }
+  .intro-ui img { width: clamp(76px, 16vw, 104px); height: auto; filter: drop-shadow(0 0 26px rgba(217, 183, 110, .5)); animation: breathe 3.6s ease-in-out infinite; }
+  .intro-line { font-size: clamp(1.7rem, 6vw, 3.2rem); }
+  .intro-actions { justify-content: center; margin-top: 1.1rem; }
+  @keyframes breathe { 50% { transform: scale(1.05); filter: drop-shadow(0 0 40px rgba(243, 223, 174, .75)); } }
+
+  /* ── Sticky bar ── */
+  .sticky-bar { display: none; }
+  @media (max-width: 760px) {
+    .sticky-bar {
+      position: fixed; z-index: 60; left: 0; right: 0; bottom: 0; height: calc(62px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
+      display: grid; grid-template-columns: 1fr 1.5fr 1fr; background: rgba(8, 8, 11, .94); border-top: 1px solid var(--line);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    }
+    .sticky-bar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: .74rem; color: var(--ivory); line-height: 1.3; }
+    .sticky-bar .sticky-main { background: linear-gradient(100deg, #b8924a, var(--gold-hi) 50%, #b8924a); color: #1a1206; font-weight: 700; flex-direction: row; gap: .45rem; font-size: .9rem; }
+    .sticky-bar .sticky-wa { color: #4be08a; }
+    html.intro .sticky-bar { display: none; }
+  }
+
+  /* ── Lightbox ── */
+  #lightbox { position: fixed; inset: 0; z-index: 100; background: rgba(3, 3, 5, .97); display: grid; place-items: center; opacity: 0; transition: opacity .4s; }
+  #lightbox[hidden] { display: none; }
+  #lightbox.is-open { opacity: 1; }
+  .lb-stage { width: 100%; height: 100%; display: grid; place-items: center; padding: 4rem 1rem 5.5rem; touch-action: pan-y; }
+  .lb-stage > * { max-width: min(1500px, 100%); max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 6px; box-shadow: 0 30px 120px rgba(0, 0, 0, .8); animation: lb-in .6s var(--ease); }
+  .lb-stage > svg { width: min(86vh, 100%); aspect-ratio: 1; height: auto; }
+  @keyframes lb-in { from { opacity: 0; transform: scale(.96); } }
+  .lb-cap { position: absolute; bottom: 1.4rem; left: 0; right: 0; text-align: center; padding-inline: 4rem; font-family: var(--serif); color: var(--ivory); }
+  .lb-count { position: absolute; top: 1.3rem; left: 1.4rem; font-size: .85rem; color: var(--gold); letter-spacing: .1em; }
+  .lb-tools { position: absolute; top: .8rem; right: .8rem; display: flex; gap: .3rem; }
+  .lb-tools button, .lb-nav { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; color: var(--ivory); transition: background .3s, color .3s; }
+  .lb-tools button:hover, .lb-nav:hover { background: rgba(217, 183, 110, .16); color: var(--gold-hi); }
+  .lb-nav { position: absolute; top: 50%; margin-top: -24px; border: 1px solid var(--line); background: rgba(0, 0, 0, .4); }
+  .lb-prev { left: .8rem; transform: scaleX(-1); } .lb-next { right: .8rem; }
+  @media (max-width: 760px) { .lb-nav { top: auto; bottom: 4.2rem; } .lb-cap { bottom: 1.2rem; padding-inline: 1rem; font-size: .9rem; } }
+
+  #toast { position: fixed; left: 50%; bottom: calc(var(--sticky-h) + 1.2rem); transform: translate(-50%, 20px); z-index: 130; background: var(--ivory); color: var(--ink); padding: .65rem 1.2rem; border-radius: 999px; font-size: .9rem; font-weight: 600; opacity: 0; pointer-events: none; transition: all .4s var(--ease); max-width: 90vw; text-align: center; }
+  #toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ── Kolam cursor (desktop only) ── */
+  .kolam-cursor { display: none; }
+  @media (hover: hover) and (pointer: fine) {
+    html.js:not(.lite) .kolam-cursor { display: block; position: fixed; left: 0; top: 0; z-index: 140; pointer-events: none; color: var(--gold); margin: -17px 0 0 -17px; opacity: 0; transition: opacity .4s; mix-blend-mode: screen; }
+    .kolam-cursor.is-on { opacity: .7; }
+    .kolam-cursor svg { animation: spin 14s linear infinite; transition: scale .4s var(--ease); }
+    .kolam-cursor.is-hover svg { scale: 1.9; }
+  }
+</style>

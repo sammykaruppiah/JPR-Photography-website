@@ -1,0 +1,52 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Icon from '../../components/Icon.astro';
+import Sections from '../../components/Sections.astro';
+import { site, waLink, mapsDirections, mapsEmbed } from '../../data/site';
+import { langPaths, getLang, url } from '../../lib/i18n';
+export const getStaticPaths = langPaths;
+const lang = getLang(Astro.params.lang);
+const tr = (ta: string, en: string) => (lang === 'ta' ? ta : en);
+---
+<Layout lang={lang}
+  title={tr('தொடர்பு — வாட்ஸ்அப், அழைப்பு, வழி', 'Contact — WhatsApp, Call & Directions')}
+  description={tr('JPR Photography, தஞ்சாவூர் — வாட்ஸ்அப் / அழைப்பு: +91 98942 30018. கூகுள் மேப்ஸ் வழி, இன்ஸ்டாகிராம், அடிக்கடி கேட்கப்படும் கேள்விகள்.', 'JPR Photography, Thanjavur — WhatsApp / call +91 98942 30018. Google Maps directions, Instagram and frequently asked questions.')}>
+  <section class="page-hero">
+    <div class="container stack">
+      <p class="eyebrow" data-reveal>{tr('தொடர்பு', 'Contact')}</p>
+      <h1 class="display h-1" data-reveal style="--d:.08s">{tr('ஒரு ', 'Just say ')}<span class="gold-text">{tr('“வணக்கம்”', '“Vanakkam”')}</span>{tr(' சொல்லுங்கள்', '')}</h1>
+      <p class="lead" data-reveal style="--d:.16s">{tr('கேள்வி சிறியதோ பெரியதோ — வாட்ஸ்அப்பில் ஒரு செய்தி அனுப்புங்கள், அல்லது நேரடியாக அழையுங்கள். தமிழிலும் ஆங்கிலத்திலும் பேசலாம்.', 'However small the question — send a WhatsApp message or simply call. We speak Tamil and English.')}</p>
+    </div>
+  </section>
+  <section class="section" style="padding-top:1rem">
+    <div class="container ct">
+      <div class="ct-cards">
+        <a class="card ct-card" data-reveal href={waLink(tr('வணக்கம் JPR Photography!', 'Hello JPR Photography!'))} target="_blank" rel="noopener"><span class="sv-ic"><Icon name="whatsapp" size={26} /></span><span class="stack"><b class="display h-3">WhatsApp</b><span class="muted">{site.phoneDisplay}</span></span><Icon name="arrow" /></a>
+        <a class="card ct-card" data-reveal style="--d:.06s" href={site.phoneHref}><span class="sv-ic"><Icon name="phone" size={26} /></span><span class="stack"><b class="display h-3">{tr('அழைக்க', 'Call')}</b><span class="muted">{site.phoneDisplay}</span></span><Icon name="arrow" /></a>
+        <a class="card ct-card" data-reveal style="--d:.12s" href={site.instagramUrl} target="_blank" rel="noopener"><span class="sv-ic"><Icon name="instagram" size={26} /></span><span class="stack"><b class="display h-3">Instagram</b><span class="muted">@{site.instagramHandle}</span></span><Icon name="arrow" /></a>
+        <a class="card ct-card" data-reveal style="--d:.18s" href={url(lang, '/book/')}><span class="sv-ic"><Icon name="calendar" size={26} /></span><span class="stack"><b class="display h-3">{tr('தேதி விசாரணை', 'Date enquiry')}</b><span class="muted">{tr('பேக்கேஜ் அமைத்து விலை கேட்க', 'Build a package and ask for a quote')}</span></span><Icon name="arrow" /></a>
+      </div>
+      <div class="ct-map stack" data-reveal>
+        <div class="map" data-map={mapsEmbed()}>
+          <div class="map-ph">
+            <Icon name="map" size={40} />
+            <p class="display h-3">{site.name}</p>
+            <p class="muted small">{site.address[lang] ? `${site.address[lang]}, ` : ''}{site.city[lang]}, {site.region[lang]}</p>
+            <button class="btn btn--sm" type="button">{tr('வரைபடத்தைக் காட்ட', 'Show the map')}</button>
+          </div>
+        </div>
+        <a class="btn btn--gold" href={mapsDirections()} target="_blank" rel="noopener"><Icon name="map" />{tr('கூகுள் மேப்ஸில் வழி காட்ட', 'Get directions on Google Maps')}</a>
+        {site.hours[lang] && <p class="muted small">{site.hours[lang]}</p>}
+      </div>
+    </div>
+  </section>
+  <Sections lang={lang} show="faq" />
+</Layout>
+<style is:global>
+  .ct { display: grid; gap: 2rem; align-items: start; } @media (min-width: 940px) { .ct { grid-template-columns: 1fr 1.1fr; } }
+  .ct-cards { display: grid; gap: 1rem; }
+  .ct-card { display: flex; align-items: center; gap: 1.2rem; } .ct-card > svg:last-child { margin-left: auto; color: var(--gold); flex: none; } .ct-card .stack { gap: .1rem; } .ct-card .sv-ic { flex: none; }
+  .map { border-radius: 18px; overflow: hidden; border: 1px solid var(--line); aspect-ratio: 4 / 3; background: radial-gradient(circle at 50% 40%, #241018, var(--night)); }
+  .map iframe { width: 100%; height: 100%; border: 0; filter: grayscale(.3) contrast(1.05); }
+  .map-ph { height: 100%; display: grid; place-content: center; justify-items: center; gap: .6rem; text-align: center; padding: 1rem; color: var(--gold); } .map-ph p { color: var(--ivory); }
+</style>

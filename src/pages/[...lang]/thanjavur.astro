@@ -1,0 +1,43 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Kolam from '../../components/Kolam.astro';
+import Shot from '../../components/Shot.astro';
+import { thanjavur } from '../../data/content';
+import { langPaths, getLang } from '../../lib/i18n';
+export const getStaticPaths = langPaths;
+const lang = getLang(Astro.params.lang);
+const tr = (ta: string, en: string) => (lang === 'ta' ? ta : en);
+---
+<Layout lang={lang}
+  title={tr('நம்ம தஞ்சை — தஞ்சாவூரின் மக்கள், கலை, நிலம்', 'Namma Thanjai — the People, Culture and Landscapes of Thanjavur')}
+  description={tr('பெரிய கோயில், காவிரி, தலையாட்டி பொம்மை, திருவிழாக்கள், நம்ம மக்கள் — JPR Photography-இன் அசல் புகைப்படங்களில் தஞ்சாவூர்.', 'The Big Temple, the Cauvery, Thalaiyatti dolls, festivals and faces — Thanjavur through the original photography of JPR.')}>
+  <section class="page-hero nth">
+    <Kolam class="kolam-bg kolam-spin nth-kolam" size={900} rings={5} petals={16} />
+    <div class="container stack">
+      <p class="eyebrow" data-reveal>{tr('எங்கள் ஊர், எங்கள் பெருமை', 'Our town, our pride')}</p>
+      <h1 class="display h-hero" data-reveal style="--d:.08s"><span class="gold-text">{tr('நம்ம தஞ்சை', 'Namma Thanjai')}</span></h1>
+      <p class="alt-lang" data-reveal style="--d:.14s">{tr('Our Thanjavur', 'நம்ம தஞ்சை')}</p>
+      <p class="lead" data-reveal style="--d:.2s">{tr('சோழர்களின் தலைநகரம். தமிழ்நாட்டின் நெற்களஞ்சியம். கலைகளின் தாய்வீடு. திருமணங்களுக்கு இடையில் கேமராவோடு ஊரைச் சுற்றும்போது கண்ணில் பட்டவை இவை.', 'Capital of the Cholas. Rice bowl of Tamil Nadu. Home of the arts. These are the things we notice when we wander the town with a camera between weddings.')}</p>
+    </div>
+  </section>
+  {thanjavur.map((p, i) => (
+    <section class:list={['section nth-sec', { 'nth-alt': i % 2 }]} id={p.id}>
+      <div class="container nth-row">
+        <div class="nth-media" data-reveal="mask"><Shot id={p.id} photo={p.photo} caption={p.title[lang]} group="thanjai" lang={lang} ratio={i % 3 === 0 ? 'wide' : 'tall'} showCap={false} sizes="(max-width:900px) 92vw, 55vw" /></div>
+        <div class="stack">
+          <span class="display gold-text nth-n" data-reveal>{String(i + 1).padStart(2, '0')}</span>
+          <h2 class="display h-1" data-reveal style="--d:.08s">{p.title[lang]}</h2>
+          <p class="lead" data-reveal style="--d:.16s">{p.text[lang]}</p>
+        </div>
+      </div>
+    </section>
+  ))}
+  <section class="section"><div class="container"><div class="kolam-divider"><Kolam size={54} rings={2} /></div>
+    <p class="muted small" style="text-align:center;margin-top:1.5rem">{tr('இந்தப் பக்கத்தில் இடம்பெறும் அனைத்துப் புகைப்படங்களும் JPR-இன் அசல் படைப்புகள்.', 'Every photograph on this page is an original work by JPR.')}</p></div></section>
+</Layout>
+<style is:global>
+  .nth { min-height: 78svh; display: grid; align-items: end; } .nth-kolam { right: -300px; top: -120px; opacity: .12; }
+  .nth-sec { padding-block: clamp(2.5rem, 7vw, 6rem); scroll-margin-top: var(--header-h); }
+  .nth-row { display: grid; gap: clamp(1.5rem, 5vw, 5rem); align-items: center; } @media (min-width: 900px) { .nth-row { grid-template-columns: 1.2fr 1fr; } .nth-alt .nth-media { order: 2; } }
+  .nth-n { font-family: var(--display-en); font-size: clamp(2.5rem, 6vw, 4.5rem); line-height: 1; }
+</style>

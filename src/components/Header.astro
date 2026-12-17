@@ -1,0 +1,90 @@
+---
+import Icon from './Icon.astro';
+import { site, nav } from '../data/site';
+import { type Lang, url, asset } from '../lib/i18n';
+interface Props { lang: Lang; bare: string }
+const { lang, bare } = Astro.props;
+const tr = (ta: string, en: string) => (lang === 'ta' ? ta : en);
+const other: Lang = lang === 'ta' ? 'en' : 'ta';
+const isCurrent = (href: string) => bare.startsWith(href);
+---
+<header class="hdr" id="hdr">
+  <a class="brand" href={url(lang, '/')} aria-label={`${site.name} — ${tr('முகப்பு', 'Home')}`}>
+    <img src={asset('/brand/jpr-logo.svg')} alt="" width="46" height="46" />
+    <span><b>JPR</b><i>Photography</i></span>
+  </a>
+  <nav class="hdr-nav" aria-label={tr('முதன்மை வழிசெலுத்தல்', 'Main navigation')}>
+    {nav.map((n) => <a href={url(lang, n.href)} aria-current={isCurrent(n.href) ? 'page' : undefined}>{n.label[lang]}</a>)}
+  </nav>
+  <div class="hdr-tools">
+    <a class="lang-switch" href={url(other, bare)} hreflang={other} lang={other} data-set-lang={other} aria-label={tr('Switch to English', 'தமிழுக்கு மாற')}>
+      <span class:list={{ on: lang === 'ta' }}>த</span><span class:list={{ on: lang === 'en' }}>EN</span>
+    </a>
+    <button class="icon-btn" data-sound aria-pressed="false" aria-label={tr('பின்னணி இசை', 'Background music')} title={tr('பின்னணி இசை', 'Background music')}>
+      <span class="snd-on"><Icon name="sound" size={20} /></span><span class="snd-off"><Icon name="mute" size={20} /></span>
+      <i class="eq" aria-hidden="true"><b></b><b></b><b></b></i>
+    </button>
+    <a class="btn btn--gold btn--sm hdr-book" href={url(lang, '/book/')}>{tr('தேதி பதிவு', 'Book a date')}</a>
+    <button class="icon-btn hdr-menu" data-menu aria-expanded="false" aria-controls="menu" aria-label={tr('மெனு', 'Menu')}><Icon name="menu" /></button>
+  </div>
+</header>
+
+<div class="menu" id="menu" hidden>
+  <nav aria-label={tr('மெனு', 'Menu')}>
+    <a href={url(lang, '/')}><small>00</small>{tr('முகப்பு', 'Home')}</a>
+    {nav.map((n, i) => <a href={url(lang, n.href)} aria-current={isCurrent(n.href) ? 'page' : undefined}><small>{String(i + 1).padStart(2, '0')}</small>{n.label[lang]}</a>)}
+    <a href={url(lang, '/book/')} class="gold-text"><small>→</small>{tr('பேக்கேஜ் அமைக்க', 'Build your package')}</a>
+  </nav>
+  <div class="menu-foot row">
+    <a class="btn btn--wa btn--sm" href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener"><Icon name="whatsapp" />WhatsApp</a>
+    <a class="btn btn--sm" href={site.phoneHref}><Icon name="phone" />{site.phoneDisplay}</a>
+    <a class="btn btn--sm" href={site.instagramUrl} target="_blank" rel="noopener"><Icon name="instagram" />Instagram</a>
+  </div>
+</div>
+
+<style>
+  .hdr { position: fixed; z-index: 80; inset: 0 0 auto 0; height: var(--header-h); display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-inline: var(--pad); transition: background .5s, backdrop-filter .5s, transform .5s var(--ease), border-color .5s; border-bottom: 1px solid transparent; }
+  :global(.hdr.is-scrolled) { background: rgba(6, 6, 8, .78); backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2); border-color: var(--line); }
+  :global(.hdr.is-hidden) { transform: translateY(-100%); }
+  :global(html.intro) .hdr { opacity: 0; }
+  .brand { display: flex; align-items: center; gap: .6rem; flex: none; }
+  .brand img { width: 46px; height: 46px; }
+  .brand span { display: grid; line-height: 1; }
+  .brand b { font-family: var(--display-en); font-size: 1.5rem; font-weight: 600; letter-spacing: .14em; color: var(--gold-hi); }
+  .brand i { font-style: normal; font-size: .58rem; letter-spacing: .34em; text-transform: uppercase; color: var(--ivory-dim); margin-top: 3px; }
+  .hdr-nav { display: none; gap: clamp(.9rem, 1.6vw, 1.7rem); font-size: .9rem; }
+  .hdr-nav a { color: var(--ivory-dim); position: relative; padding-block: .4rem; transition: color .3s; white-space: nowrap; }
+  .hdr-nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--gold); transform: scaleX(0); transform-origin: right; transition: transform .5s var(--ease); }
+  .hdr-nav a:hover, .hdr-nav a[aria-current] { color: var(--gold-hi); }
+  .hdr-nav a:hover::after, .hdr-nav a[aria-current]::after { transform: scaleX(1); transform-origin: left; }
+  .hdr-tools { display: flex; align-items: center; gap: .45rem; }
+  .lang-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; font-size: .8rem; font-weight: 600; line-height: 1; }
+  .lang-switch span { min-width: 34px; height: 34px; display: grid; place-items: center; border-radius: 999px; color: var(--ivory-dim); transition: all .3s; padding-inline: .5rem; }
+  .lang-switch span.on { background: var(--gold); color: #1a1206; }
+  .lang-switch:hover span:not(.on) { color: var(--gold-hi); }
+  .icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); position: relative; transition: border-color .3s, color .3s; }
+  .icon-btn:hover { border-color: var(--gold); color: var(--gold-hi); }
+  [data-sound] .snd-on, [data-sound][aria-pressed='true'] .snd-off { display: none; }
+  [data-sound][aria-pressed='true'] .snd-on { display: block; color: var(--gold-hi); }
+  .eq { position: absolute; bottom: 5px; display: none; gap: 2px; height: 5px; align-items: end; }
+  [data-sound][aria-pressed='true'] .eq { display: flex; }
+  .eq b { width: 2px; background: var(--gold); animation: eq 1s ease-in-out infinite; height: 100%; }
+  .eq b:nth-child(2) { animation-delay: .2s; } .eq b:nth-child(3) { animation-delay: .4s; }
+  @keyframes eq { 50% { height: 30%; } }
+  @media (max-width: 480px) { .brand img { width: 38px; height: 38px; } .brand { gap: .45rem; } .brand b { font-size: 1.2rem; } .brand i { font-size: .46rem; letter-spacing: .24em; } .icon-btn { width: 40px; height: 40px; } .hdr-tools { gap: .3rem; } .lang-switch span { min-width: 30px; height: 30px; padding-inline: .35rem; } .hdr { min-width: 0; } }
+  .hdr-book { display: none; }
+  @media (min-width: 560px) { .hdr-book { display: inline-flex; } }
+  @media (min-width: 1180px) { .hdr-nav { display: flex; } .hdr-menu { display: none; } }
+
+  .menu { position: fixed; inset: 0; z-index: 75; background: rgba(6, 6, 8, .97); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); padding: calc(var(--header-h) + 1.5rem) var(--pad) calc(var(--sticky-h) + 1.5rem); display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; overflow-y: auto; opacity: 0; transition: opacity .4s; }
+  .menu[hidden] { display: none; }
+  :global(.menu.is-open) { opacity: 1; }
+  .menu nav { display: grid; gap: .1rem; }
+  .menu nav a { font-family: var(--serif); font-size: clamp(1.5rem, 6vw, 2.4rem); line-height: 1.5; display: flex; align-items: baseline; gap: 1rem; padding-block: .25rem; border-bottom: 1px solid rgba(217, 183, 110, .1); transform: translateY(20px); opacity: 0; transition: transform .7s var(--ease), opacity .7s, color .3s; }
+  :global(.menu.is-open) nav a { transform: none; opacity: 1; }
+  .menu nav a:hover, .menu nav a[aria-current] { color: var(--gold-hi); }
+  .menu nav a small { font-family: var(--sans); font-size: .7rem; color: var(--gold); width: 1.4rem; letter-spacing: .1em; -webkit-text-fill-color: var(--gold); }
+  .menu nav a:nth-child(2) { transition-delay: .04s; } .menu nav a:nth-child(3) { transition-delay: .08s; } .menu nav a:nth-child(4) { transition-delay: .12s; }
+  .menu nav a:nth-child(5) { transition-delay: .16s; } .menu nav a:nth-child(6) { transition-delay: .2s; } .menu nav a:nth-child(7) { transition-delay: .24s; }
+  .menu nav a:nth-child(8) { transition-delay: .28s; } .menu nav a:nth-child(9) { transition-delay: .32s; }
+</style>

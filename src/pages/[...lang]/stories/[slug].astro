@@ -1,0 +1,78 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import Icon from '../../../components/Icon.astro';
+import Kolam from '../../../components/Kolam.astro';
+import Media from '../../../components/Media.astro';
+import Shot from '../../../components/Shot.astro';
+import Player from '../../../components/Player.astro';
+import { stories } from '../../../data/content';
+import { waLink } from '../../../data/site';
+import { getLang, url } from '../../../lib/i18n';
+export function getStaticPaths() {
+  return stories.flatMap((s) => [{ params: { lang: undefined, slug: s.slug } }, { params: { lang: 'en', slug: s.slug } }]);
+}
+const lang = getLang(Astro.params.lang);
+const tr = (ta: string, en: string) => (lang === 'ta' ? ta : en);
+const idx = stories.findIndex((s) => s.slug === Astro.params.slug);
+const s = stories[idx], next = stories[(idx + 1) % stories.length];
+const shareText = tr(`${s.couple.ta} — திருமணக் கதை · JPR Photography`, `${s.couple.en} — wedding story · JPR Photography`);
+---
+<Layout lang={lang} title={`${s.couple[lang]} — ${tr('திருமணக் கதை', 'Wedding story')}`} description={s.intro[lang].slice(0, 155)} noindex={s.placeholder}>
+  <article data-mod="films">
+    <header class="sy-hero grain">
+      <div class="sy-cover" data-parallax="0.1"><Media photo={s.cover} alt={s.couple[lang]} seed={s.slug} lang={lang} ratio="none" eager note={false} sizes="100vw" /></div>
+      <div class="container sy-head">
+        {s.placeholder && <span class="badge" data-reveal>{tr('மாதிரி வடிவம் — உண்மையான திருமணம் அல்ல', 'Sample layout — not a real wedding')}</span>}
+        <p class="eyebrow" data-reveal>{tr('திருமணக் கதை', 'Wedding story')}</p>
+        <h1 class="display h-hero" data-reveal style="--d:.1s"><span class="gold-text">{s.couple[lang]}</span></h1>
+        <p class="sy-meta" data-reveal style="--d:.2s"><span><Icon name="calendar" size={18} />{s.date[lang]}</span><span><Icon name="map" size={18} />{s.venue[lang]}</span></p>
+      </div>
+    </header>
+    <section class="section">
+      <div class="container sy-intro">
+        <p class="display h-2" data-reveal>{s.intro[lang]}</p>
+        <div class="row" data-reveal>
+          <button class="btn btn--sm" data-share="" data-share-title={shareText}><Icon name="share" />{tr('இந்தக் கதையைப் பகிர', 'Share this story')}</button>
+          <a class="btn btn--wa btn--sm" target="_blank" rel="noopener" href={waLink(`${shareText}\n${Astro.site?.origin ?? ''}${url(lang, `/stories/${s.slug}/`)}`)}><Icon name="whatsapp" />{tr('வாட்ஸ்அப்பில் அனுப்ப', 'Send on WhatsApp')}</a>
+        </div>
+      </div>
+    </section>
+    {s.chapters.map((c, ci) => (
+      <section class="section sy-ch">
+        <div class="container">
+          <div class="sy-ch-head" data-reveal>
+            <span class="display gold-text sy-num">{String(ci + 1).padStart(2, '0')}</span>
+            <div class="stack"><h2 class="display h-1">{c.title[lang]}</h2><p class="lead">{c.text[lang]}</p></div>
+          </div>
+          <div class:list={['sy-grid', `sy-grid-${c.photos.length}`]}>
+            {c.photos.map((p, pi) => <div data-reveal style={`--d:${pi * 0.08}s`}><Shot id={`${s.slug}-${ci + 1}-${pi + 1}`} photo={p} caption={`${c.title[lang]} · ${pi + 1}`} group="story" lang={lang} ratio={pi === 0 ? 'wide' : 'tall'} showCap={false} /></div>)}
+          </div>
+        </div>
+      </section>
+    ))}
+    <section class="section section--tint">
+      <div class="container sy-film">
+        <div class="section-head center"><p class="eyebrow" data-reveal>{tr('திருமணப் படம்', 'The wedding film')}</p><h2 class="display h-1" data-reveal>{tr('முழு நாளும், ', 'The whole day, ')}<span class="gold-text">{tr('ஒரே படத்தில்', 'in one film')}</span></h2></div>
+        <div data-reveal><Player film={{ id: `${s.slug}-film`, kind: 'film', title: { ta: `${s.couple.ta} — திருமணப் படம்`, en: `${s.couple.en} — wedding film` }, src: s.film, poster: s.cover }} lang={lang} /></div>
+        <div class="kolam-divider"><Kolam size={54} rings={2} /></div>
+        <a class="sy-next" href={url(lang, `/stories/${next.slug}/`)} data-cursor><span class="eyebrow">{tr('அடுத்த கதை', 'Next story')}</span><span class="display h-2">{next.couple[lang]} <Icon name="arrow" /></span></a>
+      </div>
+    </section>
+  </article>
+</Layout>
+<style is:global>
+  .sy-hero { position: relative; min-height: 88svh; display: grid; align-items: end; overflow: hidden; padding-bottom: clamp(2.5rem, 7vh, 5rem); isolation: isolate; }
+  .sy-cover { position: absolute; inset: -12% 0; z-index: -1; } .sy-cover .frame { width: 100%; height: 100%; border-radius: 0; }
+  .sy-hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 6, 8, .55), transparent 35%, var(--ink) 96%); z-index: 0; }
+  .sy-head { position: relative; display: grid; gap: 1rem; justify-items: start; }
+  .sy-meta { display: flex; flex-wrap: wrap; gap: .6rem 1.8rem; color: var(--ivory-dim); } .sy-meta span { display: inline-flex; gap: .5rem; align-items: center; } .sy-meta svg { color: var(--gold); }
+  .sy-intro { display: grid; gap: 2rem; max-width: 56rem; } .sy-intro p { line-height: 1.7; font-weight: 400; } html[lang='en'] .sy-intro p { line-height: 1.3; }
+  .sy-ch { padding-block: clamp(2rem, 6vw, 5rem); }
+  .sy-ch-head { display: grid; grid-template-columns: auto 1fr; gap: clamp(1rem, 3vw, 2.5rem); align-items: start; margin-bottom: 2.5rem; }
+  .sy-num { font-family: var(--display-en); font-size: clamp(3rem, 9vw, 7rem); line-height: .9; opacity: .9; }
+  .sy-grid { display: grid; gap: 1rem; grid-template-columns: repeat(2, 1fr); } .sy-grid > :first-child { grid-column: 1 / -1; }
+  @media (min-width: 860px) { .sy-grid-3 { grid-template-columns: 2fr 1fr 1fr; } .sy-grid-3 > :first-child { grid-column: auto; } .sy-grid-3 .frame { aspect-ratio: auto; height: 100%; min-height: 420px; }
+    .sy-grid-4 { grid-template-columns: repeat(3, 1fr); } }
+  .sy-film { display: grid; gap: 3rem; } .sy-film > div:nth-child(2) { max-width: 1000px; margin-inline: auto; width: 100%; }
+  .sy-next { display: grid; gap: .8rem; justify-items: center; text-align: center; } .sy-next .display { display: inline-flex; align-items: center; gap: 1rem; transition: color .3s, gap .5s var(--ease); } .sy-next:hover .display { color: var(--gold-hi); gap: 1.6rem; }
+</style>

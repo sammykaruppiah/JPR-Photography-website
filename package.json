@@ -1,0 +1,30 @@
+{
+  "name": "jpr-photography-website",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "audio": "node scripts/generate-audio.mjs",
+    "test:e2e": "node scripts/smoke-test.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/cormorant-garamond": "^5.3.1",
+    "@fontsource-variable/noto-sans-tamil": "^5.3.1",
+    "@fontsource-variable/noto-serif-tamil": "^5.3.1",
+    "astro": "^7.5.2",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.31",
+    "sharp": "^0.35.6",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/three": "^0.187.0",
+    "typescript": "^6.0.3"
+  }
+}

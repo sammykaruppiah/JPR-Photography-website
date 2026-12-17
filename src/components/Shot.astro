@@ -1,0 +1,11 @@
+---
+/** One photograph tile that opens in the fullscreen gallery. */
+import Media from './Media.astro';
+import type { Lang } from '../lib/i18n';
+interface Props { id: string; photo?: string; caption: string; group: string; lang: Lang; ratio?: string; cat?: string; meta?: string; showCap?: boolean; sizes?: string; class?: string }
+const { id, photo = '', caption, group, lang, ratio = 'tall', cat, meta, showCap = true, sizes, class: cls } = Astro.props;
+---
+<button type="button" class:list={['shot', cls]} data-lb-group={group} data-shot={id} data-caption={caption} data-cat={cat} aria-label={`${caption} — ${lang === 'ta' ? 'பெரிதாகப் பார்க்க' : 'view larger'}`}>
+  <Media photo={photo} alt={caption} seed={id} lang={lang} ratio={ratio} sizes={sizes} />
+  {showCap && <span class="cap"><span>{caption}</span>{meta && <span class="muted">{meta}</span>}</span>}
+</button>

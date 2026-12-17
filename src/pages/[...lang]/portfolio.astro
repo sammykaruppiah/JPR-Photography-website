@@ -1,0 +1,49 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Icon from '../../components/Icon.astro';
+import Shot from '../../components/Shot.astro';
+import { portfolio, categories } from '../../data/content';
+import { site } from '../../data/site';
+import { langPaths, getLang } from '../../lib/i18n';
+export const getStaticPaths = langPaths;
+const lang = getLang(Astro.params.lang);
+const tr = (ta: string, en: string) => (lang === 'ta' ? ta : en);
+const used = categories.filter((c) => portfolio.some((p) => p.category === c.id));
+const catLabel = (id: string) => categories.find((c) => c.id === id)?.label[lang] ?? '';
+const anyPlaceholder = portfolio.some((p) => !p.photo);
+---
+<Layout lang={lang}
+  title={tr('படைப்புகள் — திருமணம், கேண்டிட், ட்ரோன் புகைப்படங்கள்', 'Portfolio — Wedding, Candid & Drone Photography')}
+  description={tr('JPR Photography-இன் படைப்புகள்: திருமணம், கேண்டிட், ப்ரீ-வெட்டிங், குழந்தை & குடும்பம், குடும்ப விழாக்கள், ட்ரோன், வணிகப் புகைப்படங்கள் — தஞ்சாவூர், தமிழ்நாடு.', 'The JPR Photography portfolio: weddings, candid, pre-wedding, baby and family, family functions, drone and commercial photography from Thanjavur, Tamil Nadu.')}>
+  <section class="page-hero">
+    <div class="container stack">
+      <p class="eyebrow" data-reveal>{tr('படைப்புகள்', 'Portfolio')}</p>
+      <h1 class="display h-1" data-reveal style="--d:.08s">{tr('நாங்கள் பார்த்த ', 'The moments ')}<span class="gold-text">{tr('நொடிகள்', 'we have seen')}</span></h1>
+      <p class="lead" data-reveal style="--d:.16s">{tr('ஒரு படத்தைத் தொட்டால் முழுத்திரையில் திறக்கும். பிடித்த தொகுப்பை குடும்பத்தோடு பகிருங்கள்.', 'Tap any photograph to open it fullscreen. Share a gallery you love with your family.')}</p>
+    </div>
+  </section>
+  <section class="section pt" data-mod="portfolio">
+    <div class="container">
+      <div class="pt-bar" data-reveal>
+        <div class="pt-chips" role="group" aria-label={tr('வகைப்படி வடிகட்ட', 'Filter by category')}>
+          <button class="chip" data-filter="all" aria-pressed="true">{tr('அனைத்தும்', 'All')}</button>
+          {used.map((c) => <button class="chip" data-filter={c.id} aria-pressed="false">{c.label[lang]}</button>)}
+        </div>
+        <button class="btn btn--sm" data-share="" data-share-title={tr('JPR Photography படைப்புகள்', 'JPR Photography portfolio')}><Icon name="share" />{tr('இந்தத் தொகுப்பைப் பகிர', 'Share this gallery')}</button>
+      </div>
+      {anyPlaceholder && <p class="pt-note small muted"><span class="badge">{tr('குறிப்பு', 'Note')}</span> {tr('JPR-இன் அசல் புகைப்படங்கள் விரைவில் இங்கே சேர்க்கப்படும். அதுவரை எங்கள் படைப்புகளை', 'JPR’s original photographs are being added here. Until then, see our work on')} <a class="link" href={site.instagramUrl} target="_blank" rel="noopener">Instagram</a>{tr('-இல் பாருங்கள்.', '.')}</p>}
+      <div class="pt-grid">
+        {portfolio.map((s) => <Shot id={s.id} photo={s.photo} caption={s.caption[lang]} group="portfolio" lang={lang} ratio={s.shape ?? 'tall'} cat={s.category} meta={catLabel(s.category)} class={`pt-${s.shape ?? 'tall'}`} sizes="(max-width:760px) 92vw, (max-width:1100px) 46vw, 30vw" />)}
+      </div>
+      <p class="muted" data-empty hidden>{tr('இந்த வகையில் படங்கள் விரைவில்.', 'Photographs in this category are coming soon.')}</p>
+    </div>
+  </section>
+</Layout>
+<style is:global>
+  .pt { padding-top: 1rem; }
+  .pt-bar { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; position: sticky; top: 0; z-index: 20; padding-block: .8rem; background: linear-gradient(var(--ink) 70%, transparent); }
+  .pt-chips { display: flex; gap: .5rem; overflow-x: auto; scrollbar-width: none; max-width: 100%; padding-block: 4px; } .pt-chips::-webkit-scrollbar { display: none; }
+  .pt-note { margin-bottom: 2rem; }
+  .pt-grid { columns: 1; column-gap: 1.2rem; } @media (min-width: 620px) { .pt-grid { columns: 2; } } @media (min-width: 1040px) { .pt-grid { columns: 3; } }
+  .pt-grid .shot { break-inside: avoid; margin-bottom: 1.6rem; }
+</style>

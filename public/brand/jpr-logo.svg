@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="JPR Photography">
+  <!-- STAND-IN MARK. Replace this file with the official JPR gold camera logo (keep the file name). -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9c7a3a"/><stop offset=".35" stop-color="#f3dfae"/><stop offset=".65" stop-color="#d9b76e"/><stop offset="1" stop-color="#9c7a3a"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#g)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 34h16l6-9h32l6 9h16a7 7 0 0 1 7 7v38a7 7 0 0 1-7 7H22a7 7 0 0 1-7-7V41a7 7 0 0 1 7-7Z"/>
+    <circle cx="60" cy="59" r="19"/>
+    <g stroke-width="1.8">
+      <path d="M60 46l9.5 5.5M71.3 59v11M60 72l-9.5-5.5M48.7 59V48M69.5 51.5 65 62M71.3 70l-11-2M50.5 66.5 55 56M48.7 48l11 2"/>
+    </g>
+    <circle cx="92" cy="43" r="1.6" fill="url(#g)"/>
+    <g transform="translate(37 96)" stroke-width="2.8">
+      <path d="M10 0v11a5 5 0 0 1-10 0"/>
+      <path d="M18 17V0h7a5 5 0 0 1 0 10h-7"/>
+      <path d="M36 17V0h7a5 5 0 0 1 0 10h-7M42 10l6 7"/>
+    </g>
+  </g>
+</svg>

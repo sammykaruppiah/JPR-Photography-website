@@ -1,0 +1,170 @@
+---
+/**
+ * Package builder (kind="book") and drone enquiry (kind="drone").
+ * Produces a personalised WhatsApp message in Tamil or English — see scripts/booking.ts.
+ */
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import { activeServices } from '../data/services';
+import { eventTypes, occasions, dayParts, albumOptions, guestOptions, budgets, droneShootTypes, droneOutputs, permissionStates } from '../data/booking';
+import type { Lang, L } from '../lib/i18n';
+interface Props { lang: Lang; kind?: 'book' | 'drone' }
+const { lang, kind = 'book' } = Astro.props;
+const tr = (ta: string, en: string) => (lang === 'ta' ? ta : en);
+const d = (l: L) => ({ 'data-ta': l.ta, 'data-en': l.en });
+const q = (ta: string, en: string) => ({ 'data-ta': ta, 'data-en': en });
+const sv = activeServices();
+const photo = sv.filter((s) => s.inBuilder === 'photo'), video = sv.filter((s) => s.inBuilder === 'video'), addons = sv.filter((s) => s.inBuilder === 'addon' && s.id !== 'album');
+const hasAlbum = sv.some((s) => s.id === 'album');
+const intro = kind === 'book'
+  ? { ta: 'வணக்கம் JPR Photography! 🙏\nஎங்கள் விழாவுக்கான விலைப்பட்டியலை அனுப்ப முடியுமா?', en: 'Hello JPR Photography! 🙏\nCould you please send a quotation for our event?' }
+  : { ta: 'வணக்கம் JPR Photography! 🙏\nட்ரோன் ஒளிப்பதிவு பற்றி விசாரிக்க விரும்புகிறேன்.', en: 'Hello JPR Photography! 🙏\nI would like to enquire about drone cinematography.' };
+---
+<form class="enq" data-mod="booking" data-form={kind} data-wa={site.whatsapp} data-intro-ta={intro.ta} data-intro-en={intro.en} novalidate>
+  <div class="enq-steps stack">
+    {kind === 'book' ? (
+      <>
+        <fieldset class="enq-step card" id="s-event" data-q="choice" data-required {...q('விழா', 'Event')}>
+          <legend><b>1</b>{tr('என்ன விழா?', 'What are we celebrating?')}</legend>
+          <div class="checks">
+            {eventTypes.map((e) => <label><input type="checkbox" name="event" value={e.id} {...d(e.label)} /><span class="chip">{e.label[lang]}</span></label>)}
+          </div>
+        </fieldset>
+
+        <fieldset class="enq-step card" id="s-days" data-q="days" {...q('நாட்கள்', 'Days')}>
+          <legend><b>2</b>{tr('எப்போது, எங்கே?', 'When and where?')}</legend>
+          <p class="muted small">{tr('பல நாள் விழாவா? ஒவ்வொரு நாளையும் தனியாகச் சேருங்கள். தேதி இன்னும் உறுதியாகவில்லை என்றால் காலியாக விடலாம்.', 'A multi-day celebration? Add each day separately. If the date is not fixed yet, leave it empty.')}</p>
+          <div class="days" data-days></div>
+          <button type="button" class="btn btn--sm" data-day-add><Icon name="plus" />{tr('இன்னொரு நாள் சேர்க்க', 'Add another day')}</button>
+        </fieldset>
+
+        <fieldset class="enq-step card" id="s-services">
+          <legend><b>3</b>{tr('என்னென்ன சேவைகள்?', 'Which services?')}</legend>
+          <div class="stack" data-q="choice" {...q('புகைப்படம்', 'Photography')}>
+            <span class="legend">{tr('புகைப்படம்', 'Photography')}</span>
+            <div class="checks">{photo.map((s) => <label><input type="checkbox" name="photo" value={s.id} {...d(s.title)} /><span class="chip">{s.title[lang]}</span></label>)}</div>
+          </div>
+          <div class="stack" data-q="choice" {...q('வீடியோ', 'Video')}>
+            <span class="legend">{tr('வீடியோ', 'Video')}</span>
+            <div class="checks">{video.map((s) => <label><input type="checkbox" name="video" value={s.id} {...d(s.title)} /><span class="chip">{s.title[lang]}</span></label>)}</div>
+          </div>
+          <div class="stack" data-q="choice" {...q('கூடுதல் சேவைகள்', 'Add-ons')}>
+            <span class="legend">{tr('கூடுதல் சேவைகள் (விருப்பம்)', 'Add-ons (optional)')}</span>
+            <div class="checks">{addons.map((s) => <label><input type="checkbox" name="addon" value={s.id} {...d(s.title)} /><span class="chip"><Icon name={s.icon} size={16} />{s.title[lang]}</span></label>)}</div>
+          </div>
+          {hasAlbum && (
+            <label class="field" data-q="text" {...q('ஆல்பம்', 'Albums')}>
+              <span>{tr('பிரீமியம் ஆல்பம்', 'Premium albums')}</span>
+              <select name="album"><option value="">{tr('— தேர்ந்தெடுக்க —', '— choose —')}</option>{albumOptions.map((o) => <option value={o.en} {...d(o)}>{o[lang]}</option>)}</select>
+            </label>
+          )}
+        </fieldset>
+
+        <fieldset class="enq-step card" id="s-budget">
+          <legend><b>4</b>{tr('விருந்தினர் & பட்ஜெட்', 'Guests & budget')}</legend>
+          <div class="stack" data-q="choice" {...q('விருந்தினர் எண்ணிக்கை', 'Guests')}>
+            <span class="legend">{tr('சுமார் எத்தனை விருந்தினர்?', 'Roughly how many guests?')}</span>
+            <div class="checks">{guestOptions.map((o) => <label><input type="radio" name="guests" value={o.en} {...d(o)} /><span class="chip">{o[lang]}</span></label>)}</div>
+          </div>
+          <div class="stack" data-q="choice" {...q('எங்கள் பட்ஜெட்', 'Our budget')}>
+            <span class="legend">{tr('உங்கள் பட்ஜெட் (விருப்பம்)', 'Your budget (optional)')}</span>
+            <div class="checks">{budgets.map((o) => <label><input type="radio" name="budget" value={o.en} {...d(o)} /><span class="chip">{o[lang]}</span></label>)}</div>
+            <p class="muted small">{tr('இது உங்கள் பட்ஜெட் மட்டுமே — எங்கள் கட்டணப் பட்டியல் அல்ல. உங்களுக்கு ஏற்ற பேக்கேஜைப் பரிந்துரைக்க இது உதவும்.', 'This is only your budget — not our price list. It helps us suggest a package that suits you.')}</p>
+          </div>
+        </fieldset>
+      </>
+    ) : (
+      <>
+        <fieldset class="enq-step card" id="s-event" data-q="choice" data-required {...q('ஷூட் வகை', 'Type of shoot')}>
+          <legend><b>1</b>{tr('என்ன வகையான ஷூட்?', 'What kind of shoot?')}</legend>
+          <div class="checks">{droneShootTypes.map((o) => <label><input type="radio" name="event" value={o.en} {...d(o)} /><span class="chip">{o[lang]}</span></label>)}</div>
+        </fieldset>
+        <fieldset class="enq-step card" id="s-days">
+          <legend><b>2</b>{tr('எங்கே, எப்போது?', 'Where and when?')}</legend>
+          <div class="two">
+            <label class="field" data-q="text" {...q('இடம்', 'Location')}><span>{tr('இடம் / மண்டபம், ஊர்', 'Location / venue, town')}</span><input type="text" name="place" autocomplete="off" placeholder={tr('எ.கா. மண்டபத்தின் பெயர், ஊர்', 'e.g. venue name, town')} /></label>
+            <label class="field" data-q="text" {...q('தேதி', 'Date')}><span>{tr('தேதி (தெரிந்தால்)', 'Date (if known)')}</span><input type="date" name="date" /></label>
+          </div>
+          <label class="field" data-q="text" {...q('நேரம்', 'Time')}><span>{tr('எந்த நேரம்?', 'What time of day?')}</span>
+            <select name="time"><option value="">{tr('— தேர்ந்தெடுக்க —', '— choose —')}</option>{dayParts.map((o) => <option value={o.en} {...d(o)}>{o[lang]}</option>)}</select></label>
+        </fieldset>
+        <fieldset class="enq-step card" id="s-services">
+          <legend><b>3</b>{tr('என்ன தேவை?', 'What do you need?')}</legend>
+          <div class="stack" data-q="choice" {...q('தேவை', 'Needed')}>
+            <div class="checks">{droneOutputs.map((o) => <label><input type="checkbox" name="output" value={o.en} {...d(o)} /><span class="chip">{o[lang]}</span></label>)}</div>
+          </div>
+          <div class="stack" data-q="choice" {...q('இட அனுமதி', 'Venue permission')}>
+            <span class="legend">{tr('அந்த இடத்தில் ட்ரோன் பறக்க அனுமதி உள்ளதா?', 'Is drone flying permitted at the location?')}</span>
+            <div class="checks">{permissionStates.map((o) => <label><input type="radio" name="permission" value={o.en} {...d(o)} /><span class="chip">{o[lang]}</span></label>)}</div>
+          </div>
+        </fieldset>
+      </>
+    )}
+
+    <fieldset class="enq-step card" id="s-you">
+      <legend><b>{kind === 'book' ? 5 : 4}</b>{tr('உங்களைப் பற்றி', 'About you')}</legend>
+      <div class="two">
+        <label class="field" data-q="text" data-required {...q('பெயர்', 'Name')}><span>{tr('உங்கள் பெயர்', 'Your name')} *</span><input type="text" name="name" autocomplete="name" required /></label>
+        <label class="field" data-q="text" {...q('ஊர்', 'Town')}><span>{tr('உங்கள் ஊர்', 'Your town')}</span><input type="text" name="town" autocomplete="address-level2" /></label>
+      </div>
+      <label class="field" data-q="text" {...q('குறிப்பு', 'Notes')}><span>{tr('வேறு ஏதாவது சொல்ல விரும்புகிறீர்களா?', 'Anything else we should know?')}</span><textarea name="notes" rows="3" placeholder={tr('எ.கா. சிறப்புச் சடங்குகள், விரும்பும் ஸ்டைல்…', 'e.g. special rituals, a style you love…')}></textarea></label>
+    </fieldset>
+  </div>
+
+  <aside class="enq-side">
+    <div class="enq-card card">
+      <div class="row enq-top">
+        <h3 class="display h-3">{tr('உங்கள் வாட்ஸ்அப் செய்தி', 'Your WhatsApp message')}</h3>
+        <div class="msg-lang" role="radiogroup" aria-label={tr('செய்தியின் மொழி', 'Message language')}>
+          <label><input type="radio" name="msglang" value="ta" checked={lang === 'ta'} /><span class="chip">தமிழ்</span></label>
+          <label><input type="radio" name="msglang" value="en" checked={lang === 'en'} /><span class="chip">English</span></label>
+        </div>
+      </div>
+      <pre class="enq-preview" data-preview aria-live="polite"></pre>
+      <p class="enq-error small" data-error hidden>{kind === 'book' ? tr('விழாவின் வகையையும் உங்கள் பெயரையும் நிரப்புங்கள்.', 'Please choose the event and enter your name.') : tr('ஷூட் வகையையும் உங்கள் பெயரையும் நிரப்புங்கள்.', 'Please choose the type of shoot and enter your name.')}</p>
+      <a class="btn btn--wa" data-send href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener"><Icon name="whatsapp" />{tr('வாட்ஸ்அப்பில் அனுப்ப', 'Send on WhatsApp')}</a>
+      <div class="row enq-alt">
+        <button type="button" class="btn btn--sm" data-copy-msg><Icon name="copy" />{tr('நகலெடு', 'Copy')}</button>
+        <a class="btn btn--sm" href={site.phoneHref}><Icon name="phone" />{tr('அழைக்க', 'Call')}</a>
+        <button type="button" class="btn btn--sm" data-reset>{tr('அழிக்க', 'Clear')}</button>
+      </div>
+      <p class="muted small">{tr('அனுப்பும் முன் வாட்ஸ்அப்பில் செய்தியை நீங்கள் திருத்தலாம். விலை, தேதி ஆகியவை JPR உறுதிப்படுத்திய பின்னரே இறுதியாகும்.', 'You can edit the message in WhatsApp before sending. Prices and dates are final only once JPR confirms them.')}</p>
+    </div>
+  </aside>
+
+  <template data-day>
+    <div class="day">
+      <div class="day-head"><span class="gold-text display">{tr('நாள்', 'Day')} <span data-day-n>1</span></span><button type="button" class="link small" data-day-remove hidden><Icon name="trash" />{tr('நீக்கு', 'Remove')}</button></div>
+      <div class="two">
+        <label class="field"><span>{tr('நிகழ்வு', 'Occasion')}</span><select data-f="occasion"><option value="">{tr('— தேர்ந்தெடுக்க —', '— choose —')}</option>{occasions.map((o) => <option value={o.en} {...d(o)}>{o[lang]}</option>)}</select></label>
+        <label class="field"><span>{tr('தேதி', 'Date')}</span><input type="date" data-f="date" /></label>
+        <label class="field"><span>{tr('நேரம்', 'Time of day')}</span><select data-f="time"><option value="">{tr('— தேர்ந்தெடுக்க —', '— choose —')}</option>{dayParts.map((o) => <option value={o.en} {...d(o)}>{o[lang]}</option>)}</select></label>
+        <label class="field"><span>{tr('மண்டபம் / இடம்', 'Venue')}</span><input type="text" data-f="venue" autocomplete="off" /></label>
+        <label class="field"><span>{tr('ஊர்', 'Town')}</span><input type="text" data-f="town" autocomplete="off" /></label>
+      </div>
+    </div>
+  </template>
+</form>
+
+<style is:global>
+  .enq { display: grid; gap: clamp(1.2rem, 3vw, 2.5rem); align-items: start; }
+  @media (min-width: 1000px) { .enq { grid-template-columns: 1.35fr 1fr; } .enq-side { position: sticky; top: calc(var(--header-h) + 1rem); } }
+  .enq fieldset { border: 1px solid var(--line); margin: 0; min-width: 0; display: grid; gap: 1.3rem; }
+  .enq legend { font-family: var(--serif); font-size: clamp(1.15rem, 2.2vw, 1.5rem); display: flex; align-items: center; gap: .8rem; padding: 0 .6rem; margin-left: -.6rem; line-height: 1.5; }
+  .enq legend b { width: 34px; height: 34px; flex: none; border-radius: 50%; border: 1px solid var(--gold); color: var(--gold); display: grid; place-items: center; font-family: var(--sans); font-size: .85rem; font-weight: 600; }
+  .enq .is-missing { border-color: #e5676a; }
+  .enq label.is-missing input { border-color: #e5676a; }
+  .enq .checks label { position: relative; }
+  .two { display: grid; gap: 1rem; grid-template-columns: 1fr; } @media (min-width: 560px) { .two { grid-template-columns: 1fr 1fr; } }
+  .days { display: grid; gap: 1rem; }
+  .day { border: 1px dashed var(--line); border-radius: 14px; padding: 1rem; display: grid; gap: .9rem; background: rgba(0, 0, 0, .25); }
+  .day-head { display: flex; justify-content: space-between; align-items: center; }
+  [data-day-add] { justify-self: start; }
+  .enq-card { display: grid; gap: 1rem; background: linear-gradient(160deg, rgba(37, 211, 102, .07), rgba(255, 255, 255, .02)); }
+  .enq-top { justify-content: space-between; }
+  .msg-lang { display: flex; gap: .4rem; } .msg-lang label { position: relative; } .msg-lang input { position: absolute; opacity: 0; }
+  .msg-lang .chip { min-height: 36px; padding: .2rem .8rem; font-size: .82rem; }
+  .enq-preview { margin: 0; white-space: pre-wrap; word-break: break-word; font-family: var(--sans); font-size: .92rem; line-height: 1.7; background: #0b1410; border: 1px solid rgba(37, 211, 102, .25); border-radius: 4px 16px 16px 16px; padding: 1rem 1.1rem; max-height: 46vh; overflow: auto; color: #e9f5ec; }
+  .enq-error { color: #ff9a9c; }
+  .enq-alt .btn { flex: 1; }
+</style>
